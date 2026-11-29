@@ -136,9 +136,6 @@ export async function seed(sql: postgres.Sql, force = false) {
       await sql`insert into faqs (category, question, answer_md, sort_order) values (${cat}, ${q}, ${a}, ${j})`;
     }
   }
-  await sql`insert into settings (key, value) values ('site', ${sql.json({
-    banner: "Preview site: some details are still being confirmed with WiNK.",
-  })}) on conflict (key) do nothing`;
   await sql`
     insert into posts (slug, title, excerpt, body_md, status)
     values ('do-you-need-moh-clearance', 'Do you need MOH International Clearance?',
