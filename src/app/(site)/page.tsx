@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { CtaBand } from "@/components/site/CtaBand";
+import { HeroFlight } from "@/components/site/HeroFlight";
 import { PostCard } from "@/components/site/PostCard";
 import { fmtDate, listClasses, listFaqs, listPublishedPosts, listServices } from "@/lib/content";
 import { countryCode, getSettings, waLink } from "@/lib/settings";
@@ -22,6 +23,7 @@ export default async function Home() {
   return (
     <>
       <section className="hero-light">
+        <HeroFlight />
         <div className="container hero-grid">
           <div>
             <h1>
