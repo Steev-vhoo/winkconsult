@@ -595,7 +595,7 @@ p { margin: 0 0 1em; }
 .seg input:checked + span { background: var(--navy); color: #fff; }
 .seg input:focus-visible + span { outline: 3px solid var(--star); }
 .i { display: contents; }
-.logo img { height: 50px; width: auto; display: block; }
+.logo img { height: 56px; width: auto; display: block; }
 .site-footer .logo img { height: 58px; }
 @media (max-width: 520px) { .logo img { height: 40px; } }
 .field-err { color: #b42318; font-size: .84rem; margin: 6px 0 0; font-weight: 600; }
