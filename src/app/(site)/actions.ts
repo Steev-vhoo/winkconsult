@@ -83,13 +83,24 @@ const bookingSchema = z.discriminatedUnion("type", [
   }),
 ]);
 
+/** Where the person is based: Ghana, or abroad (with the country, if they give it). */
+const whereSchema = z.object({
+  based: z.enum(["ghana", "diaspora"], { message: "Tell us whether you're in Ghana or abroad" }),
+  country: z.string().trim().max(80, "Keep the country name short"),
+});
+
 export async function submitBooking(_: FormState, form: FormData): Promise<FormState> {
   if (form.get("website")) return { ok: true, message: "Thank you! We'll confirm your booking soon." };
-  const raw = Object.fromEntries(["type", "class_id", "topic", "preferred_date", "preferred_time", "name", "phone", "email", "message"].map((k) => [k, String(form.get(k) ?? "")]));
+  const raw = Object.fromEntries(["type", "class_id", "topic", "preferred_date", "preferred_time", "name", "phone", "email", "message", "based", "country"].map((k) => [k, String(form.get(k) ?? "")]));
   const parsed = bookingSchema.safeParse(raw);
+  const where = whereSchema.safeParse(raw);
   const values = raw;
-  if (!parsed.success) return { ok: false, message: "Please check the highlighted fields.", errors: errorsOf(parsed.error), values };
+  if (!parsed.success || !where.success) {
+    const errors = { ...(parsed.success ? {} : errorsOf(parsed.error)), ...(where.success ? {} : errorsOf(where.error)) };
+    return { ok: false, message: "Please check the highlighted fields.", errors, values };
+  }
   const d = parsed.data;
+  const location = where.data.based === "ghana" ? "Ghana" : `Diaspora${where.data.country ? ` – ${where.data.country}` : ""}`;
   const ip = await ipHash();
   if (await tooMany("bookings", ip)) return { ok: false, message: "You've made several bookings already. Please chat with us on WhatsApp instead.", values };
   const s = await getSettings();
@@ -102,8 +113,8 @@ export async function submitBooking(_: FormState, form: FormData): Promise<FormS
       await tx`select id from classes where id = ${c.id} for update`;
       const [{ n }] = await tx<{ n: number }[]>`select count(*)::int as n from bookings where class_id = ${c.id} and status in ('pending','confirmed')`;
       if (n >= c.capacity) return "full";
-      await tx`insert into bookings (type, class_id, name, phone, email, message, ip_hash)
-               values ('class', ${c.id}, ${d.name}, ${d.phone}, ${d.email}, ${d.message}, ${ip})`;
+      await tx`insert into bookings (type, class_id, name, phone, email, message, location, ip_hash)
+               values ('class', ${c.id}, ${d.name}, ${d.phone}, ${d.email}, ${d.message}, ${location}, ${ip})`;
       return "ok";
     });
     if (result === "full") return { ok: false, message: "Sorry, that class is full. Message us on WhatsApp to join the waiting list.", errors: { class_id: "Class is full" }, values };
@@ -124,8 +135,8 @@ export async function submitBooking(_: FormState, form: FormData): Promise<FormS
   if (!slots.length) return { ok: false, message: "We're closed on that day. Please choose another date.", errors: { preferred_date: "We're closed that day" }, values };
   if (!slots.includes(d.preferred_time)) return { ok: false, message: "Please choose one of the available times.", errors: { preferred_time: "Choose an available time" }, values };
 
-  await sql`insert into bookings (type, name, phone, email, topic, preferred_date, preferred_time, message, ip_hash)
-            values ('consultation', ${d.name}, ${d.phone}, ${d.email}, ${d.topic}, ${d.preferred_date}, ${d.preferred_time}, ${d.message}, ${ip})`;
+  await sql`insert into bookings (type, name, phone, email, topic, preferred_date, preferred_time, message, location, ip_hash)
+            values ('consultation', ${d.name}, ${d.phone}, ${d.email}, ${d.topic}, ${d.preferred_date}, ${d.preferred_time}, ${d.message}, ${location}, ${ip})`;
   revalidatePath("/admin", "layout");
   return {
     ok: true,

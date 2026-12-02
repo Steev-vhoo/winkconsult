@@ -22,6 +22,8 @@ export default async function Contact() {
             {s.contact.email && <div className="contact-item"><div className="icon"><Icon name="mail" /></div><div><strong>Email</strong><a href={`mailto:${s.contact.email}`}>{s.contact.email}</a></div></div>}
             {s.contact.whatsappGroup && <div className="contact-item"><div className="icon"><Icon name="users" /></div><div><strong>WhatsApp community</strong><a href={s.contact.whatsappGroup} target="_blank" rel="noopener">Join our WhatsApp group</a><br /><span>Updates and tips for nurses and midwives</span></div></div>}
             {s.contact.tiktok && <div className="contact-item"><div className="icon"><Icon name="tiktok" /></div><div><strong>TikTok</strong><a href={`https://www.tiktok.com/@${s.contact.tiktok}`} target="_blank" rel="noopener">@{s.contact.tiktok}</a></div></div>}
+            {s.contact.instagram && <div className="contact-item"><div className="icon"><Icon name="instagram" /></div><div><strong>Instagram</strong><a href={s.contact.instagram} target="_blank" rel="noopener">WiNK CONSULT on Instagram</a></div></div>}
+            {s.contact.facebook && <div className="contact-item"><div className="icon"><Icon name="facebook" /></div><div><strong>Facebook</strong><a href={s.contact.facebook} target="_blank" rel="noopener">WiNK CONSULT on Facebook</a></div></div>}
             {s.contact.address && <div className="contact-item"><div className="icon"><Icon name="compass" /></div><div><strong>Office</strong><span>{s.contact.address}</span></div></div>}
             <div className="panel" style={{ marginTop: 20 }}>
               <h3>Booking hours (GMT)</h3>

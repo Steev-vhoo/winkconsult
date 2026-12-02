@@ -15,7 +15,7 @@ export default async function BookingDetail({ params, searchParams }: { params: 
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [b] = await sql<{ id: string; type: string; class_id: string | null; title: string | null; schedule: string | null; class_start: string | null;
-    name: string; phone: string; email: string; topic: string; preferred_date: string | null; preferred_time: string; message: string;
+    name: string; phone: string; email: string; location: string; topic: string; preferred_date: string | null; preferred_time: string; message: string;
     status: string; notes: string; created_at: Date }[]>`
     select b.*, to_char(b.preferred_date,'YYYY-MM-DD') as preferred_date, c.title, c.schedule, to_char(c.start_date,'YYYY-MM-DD') as class_start
     from bookings b left join classes c on c.id = b.class_id where b.id = ${id}`;
@@ -44,6 +44,7 @@ export default async function BookingDetail({ params, searchParams }: { params: 
             <dt>Type</dt><dd>{b.type === "class" ? "Class seat" : "Consultation"}</dd>
             <dt>{b.type === "class" ? "Class" : "Topic"}</dt><dd>{b.type === "class" ? (b.class_id ? <Link href={`/admin/classes/${b.class_id}`}>{b.title}</Link> : "Deleted class") : b.topic}</dd>
             <dt>When</dt><dd>{when || "–"}</dd>
+            <dt>Based in</dt><dd>{b.location || "–"}</dd>
             <dt>Phone</dt><dd><a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`}>{b.phone}</a></dd>
             <dt>Email</dt><dd>{b.email || "–"}</dd>
             <dt>Booked</dt><dd>{fmtDateTime(b.created_at)}</dd>

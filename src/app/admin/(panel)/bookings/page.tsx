@@ -12,7 +12,7 @@ export const metadata = { title: "Bookings" };
 const STATUSES = ["pending", "confirmed", "cancelled", "completed"];
 const OPTS: [string, string][] = [["pending", "Pending"], ["confirmed", "Confirmed"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
 
-type Row = { id: string; type: string; name: string; phone: string; email: string; status: string; topic: string; title: string | null;
+type Row = { id: string; type: string; name: string; phone: string; email: string; location: string; status: string; topic: string; title: string | null;
   preferred_date: string | null; preferred_time: string; created_at: Date };
 
 export default async function Bookings({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -24,7 +24,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
 
   const [rows, counts, classes] = await Promise.all([
     sql<Row[]>`
-      select b.id, b.type, b.name, b.phone, b.email, b.status, b.topic, c.title,
+      select b.id, b.type, b.name, b.phone, b.email, b.location, b.status, b.topic, c.title,
              to_char(b.preferred_date,'YYYY-MM-DD') as preferred_date, b.preferred_time, b.created_at
       from bookings b left join classes c on c.id = b.class_id
       where (${status} = 'all' or (${status} = 'active' and b.status in ('pending','confirmed')) or b.status = ${status})
@@ -74,7 +74,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
                     {r.type === "consultation" && <div className="sub">{r.topic}</div>}
                   </td>
                   <td className="nowrap">{r.type === "consultation" ? `${fmtDate(r.preferred_date)} · ${r.preferred_time ? fmtTime(r.preferred_time) : ""}` : <span className="sub">–</span>}</td>
-                  <td>{r.name}</td>
+                  <td>{r.name}{r.location && <div className="sub">{r.location}</div>}</td>
                   <td className="nowrap"><div>{r.phone}</div>{r.email && <div className="sub">{r.email}</div>}
                     <div style={{ marginTop: 6 }}><WaClient phone={r.phone} text={`Hello ${r.name.split(" ")[0]}, this is WiNK CONSULT about your booking.`} /></div></td>
                   <td className="nowrap sub">{fmtDateTime(r.created_at)}</td>

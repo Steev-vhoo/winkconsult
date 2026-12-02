@@ -82,6 +82,7 @@ export function BookingForm({ classes, topics, slots, initialClass, today }: {
   const [state, action, pending] = useActionState(submitBooking, null);
   const [type, setType] = useState<"class" | "consultation">(classes.some((c) => !c.full) || initialClass ? "class" : "consultation");
   const [date, setDate] = useState("");
+  const [based, setBased] = useState<"" | "ghana" | "diaspora">("");
   const daySlots = useMemo(() => {
     if (!date) return [];
     const d = new Date(`${date}T00:00:00Z`).getUTCDay();
@@ -140,6 +141,20 @@ export function BookingForm({ classes, topics, slots, initialClass, today }: {
         <Field label="Full name" name="name" error={e.name}><input id="name" name="name" required autoComplete="name" defaultValue={v.name} {...inv("name")} /></Field>
         <Field label="Phone / WhatsApp" name="phone" error={e.phone}><input id="phone" name="phone" type="tel" required autoComplete="tel" defaultValue={v.phone} {...inv("phone")} /></Field>
       </div>
+      <fieldset style={{ border: 0, padding: 0, margin: 0 }} aria-describedby={e.based ? "based-err" : undefined}>
+        <legend style={{ fontWeight: 600, fontSize: ".92rem", color: "var(--navy)", marginBottom: 8 }}>Where are you based?</legend>
+        <div className="seg">
+          <label><input type="radio" name="based" value="ghana" checked={based === "ghana"} onChange={() => setBased("ghana")} /><span>Ghana</span></label>
+          <label><input type="radio" name="based" value="diaspora" checked={based === "diaspora"} onChange={() => setBased("diaspora")} /><span>Diaspora (abroad)</span></label>
+        </div>
+        {e.based && <p className="field-err" id="based-err">{e.based}</p>}
+      </fieldset>
+      {based === "diaspora" && (
+        <Field label="Which country are you in?" name="country" error={e.country}>
+          <input id="country" name="country" autoComplete="country-name" placeholder="e.g. United Kingdom" defaultValue={v.country} {...inv("country")} />
+          <p className="form-note" style={{ marginTop: 6 }}>Times on this form are Ghana time (GMT).</p>
+        </Field>
+      )}
       <Field label="Email (optional)" name="email" error={e.email}><input id="email" name="email" type="email" autoComplete="email" defaultValue={v.email} {...inv("email")} /></Field>
       <Field label="Anything we should know? (optional)" name="message"><textarea id="message" name="message" style={{ minHeight: 90 }} defaultValue={v.message} /></Field>
       {state && !state.ok && <Result state={state} />}

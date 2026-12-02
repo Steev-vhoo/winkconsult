@@ -13,6 +13,8 @@ export type SiteSettings = {
     phone: string;
     email: string;
     tiktok: string; // handle without @
+    instagram: string; // full profile link, or empty to hide
+    facebook: string; // full page link, or empty to hide
     whatsappGroup: string; // invite URL
     address: string;
   };
@@ -43,6 +45,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     phone: "+233 24 037 3726",
     email: "winkconsult24@gmail.com",
     tiktok: "wink_consult",
+    instagram: "",
+    facebook: "",
     whatsappGroup: "https://chat.whatsapp.com/BzG98iptnDDDMwTGRBERUi",
     address: "",
   },

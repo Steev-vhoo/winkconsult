@@ -143,7 +143,7 @@ export default async function Home() {
             <div className="why-item"><span className="wi"><Icon name="compass" /></span><div><strong>Clear guidance</strong><span>Exactly what you need, and when you need it.</span></div></div>
             <div className="why-item"><span className="wi"><Icon name="eye" /></span><div><strong>Honest advice</strong><span>Including when you don&apos;t need to pay for something yet.</span></div></div>
             <div className="why-item"><span className="wi"><Icon name="shield" /></span><div><strong>Reliable support</strong><span>Step-by-step, from start to finish.</span></div></div>
-            <div className="why-item"><span className="wi"><Icon name="users" /></span><div><strong>Trusted partners</strong><span>OSCE &amp; NCLEX tuition, passports, police reports and more.</span></div></div>
+            <div className="why-item"><span className="wi"><Icon name="users" /></span><div><strong>Trusted partners</strong><span>US Board Registration for Nurses, OSCE &amp; NCLEX tuition, visa applications, passports, certificates and more.</span></div></div>
           </div>
         </div>
       </section>

@@ -38,6 +38,10 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             <div><label htmlFor="tiktok">TikTok handle</label><input id="tiktok" name="tiktok" type="text" defaultValue={s.contact.tiktok} placeholder="wink_consult" /></div>
           </div>
           <div className="row2">
+            <div><label htmlFor="instagram">Instagram</label><input id="instagram" name="instagram" type="text" defaultValue={s.contact.instagram} placeholder="https://www.instagram.com/…" /><p className="hint">Profile link or @handle. Leave empty to hide.</p></div>
+            <div><label htmlFor="facebook">Facebook</label><input id="facebook" name="facebook" type="text" defaultValue={s.contact.facebook} placeholder="https://www.facebook.com/…" /><p className="hint">Page link. Leave empty to hide.</p></div>
+          </div>
+          <div className="row2">
             <div><label htmlFor="whatsappGroup">WhatsApp group invite link</label><input id="whatsappGroup" name="whatsappGroup" type="url" defaultValue={s.contact.whatsappGroup} placeholder="https://chat.whatsapp.com/…" /></div>
             <div><label htmlFor="address">Office address (optional)</label><input id="address" name="address" type="text" defaultValue={s.contact.address} /></div>
           </div>

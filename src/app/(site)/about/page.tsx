@@ -27,7 +27,7 @@ export default async function About() {
             <h3>Trusted partner services</h3>
             <p style={{ color: "var(--muted)" }}>We have trustworthy partners who can provide additional services such as:</p>
             <ul className="checklist">
-              <li>OSCE &amp; NCLEX tuition</li><li>Passports</li><li>Birth certificates</li><li>Bank statements</li><li>Police reports</li><li>And more</li>
+              <li>US Board Registration for Nurses</li><li>OSCE &amp; NCLEX tuition</li><li>Visa applications</li><li>Passports</li><li>Birth certificates</li><li>Business certificates</li><li>Bank statements</li><li>Police reports</li><li>And more</li>
             </ul>
           </div>
         </div>

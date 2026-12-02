@@ -68,6 +68,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 {s.contact.address && <li>{s.contact.address}</li>}
               </ul>
               <div className="socials">
+                {s.contact.instagram && (
+                  <a href={s.contact.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>
+                )}
+                {s.contact.facebook && (
+                  <a href={s.contact.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>
+                )}
                 {s.contact.tiktok && (
                   <a href={`https://www.tiktok.com/@${s.contact.tiktok}`} target="_blank" rel="noopener" aria-label="TikTok"><Icon name="tiktok" /></a>
                 )}

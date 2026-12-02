@@ -259,6 +259,19 @@ export async function deletePost(form: FormData) {
 
 /* ---------- Settings ---------- */
 
+/** Accepts a profile link (or a bare handle) for one of the given sites; anything else is dropped. */
+function socialLink(raw: string, hosts: string[]) {
+  if (!raw) return "";
+  const v = /^https?:\/\//i.test(raw) ? raw : /^[\w.]+$/.test(raw.replace(/^@/, "")) ? `https://www.${hosts[0]}/${raw.replace(/^@/, "")}` : `https://${raw}`;
+  try {
+    const u = new URL(v);
+    const host = u.hostname.replace(/^(www|m|web)\./, "");
+    return hosts.includes(host) ? `https://www.${host}${u.pathname}${u.search}`.slice(0, 200) : "";
+  } catch {
+    return "";
+  }
+}
+
 const time = z.string().regex(/^\d{2}:\d{2}$/);
 
 export async function saveSettingsAction(form: FormData) {
@@ -279,6 +292,8 @@ export async function saveSettingsAction(form: FormData) {
       phone: str(form, "phone").slice(0, 30),
       email: z.union([z.literal(""), z.string().email()]).parse(str(form, "email")),
       tiktok: str(form, "tiktok").replace(/^@/, "").slice(0, 60),
+      instagram: socialLink(str(form, "instagram"), ["instagram.com"]),
+      facebook: socialLink(str(form, "facebook"), ["facebook.com", "fb.com", "fb.me"]),
       whatsappGroup: group && /^https:\/\/chat\.whatsapp\.com\//.test(group) ? group : "",
       address: str(form, "address").slice(0, 300),
     },

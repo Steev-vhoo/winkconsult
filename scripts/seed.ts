@@ -14,7 +14,7 @@ const services = [
 Any nurse or midwife who attended a public training institution (NMTC) for a 2-year or 3-year programme.
 
 ### When do you need it?
-Depending on your cadre, clearance could be needed after school, after your rotation, or when you are permanently posted.
+Clearance can be done after school.
 
 ### How we help
 The MOH International Clearance can be purchased online on the Ministry of Health website, and we can help you with that, guiding you through the process so it's done right.`,
@@ -24,7 +24,7 @@ The MOH International Clearance can be purchased online on the Ministry of Healt
     summary: "We guide you through your Ghana NMC foreign verification when your overseas regulator requests it.",
     wa: "Hello WiNK CONSULT, I'd like help with my NMC Foreign Verification.",
     body: `### Do I need MOH clearance first?
-- **Public training institution:** Yes, you need your MOH International Clearance before requesting NMC Foreign Verification.
+- **Public training institution:** Yes, you need your MOH International Clearance approved before requesting NMC Foreign Verification.
 - **Private institution or 4-year degree programme:** You can request NMC Foreign Verification without MOH clearance.
 
 ### When should I pay?
@@ -48,9 +48,7 @@ Nurses and midwives abroad pay £90 or $100 on the WCEA app to access and accumu
     summary: "Support with your registration with the Nursing and Midwifery Council in the United Kingdom.",
     wa: "Hello WiNK CONSULT, I'd like help with my UK-NMC registration.",
     body: `### How we help
-We guide you through your UK-NMC registration, alongside your Ghana documents such as NMC verification and the Certificate of Good Standing.
-
-${DRAFT}`,
+We guide you through your UK-NMC registration and help you with your verification process, so you become eligible to sit your CBT and OSCE.`,
   },
   {
     slug: "cbt", title: "CBT Voucher, Booking & Tuition", icon: "cert", tile: "Exams",
@@ -79,22 +77,23 @@ IELTS results expire after two years, so plan your test date around your applica
   },
   {
     slug: "research", title: "Research Work", icon: "badge", tile: "Academic",
-    summary: "Support with research work for nurses and midwives.",
+    summary: "Support with research work for diploma, degree and master's programmes.",
     wa: "Hello WiNK CONSULT, I'd like to ask about research work support.",
     body: `### How we help
-Support with research work. Ask us on WhatsApp about what you need.
-
-${DRAFT}`,
+We support students on diploma, degree and master's programmes with their research work, not just nurses and midwives. Ask us on WhatsApp about what you need.`,
   },
   {
     slug: "partner-services", title: "Partner services", icon: "passport", tile: "Via partners", category: "partner",
-    summary: "Through trusted partners: OSCE & NCLEX tuition, passports, birth certificates, bank statements, police reports and more.",
-    wa: "Hello WiNK CONSULT, I'd like help with partner services (e.g. OSCE/NCLEX tuition, passport, police report).",
+    summary: "Through trusted partners: US Board Registration for Nurses, OSCE & NCLEX tuition, visa applications, passports, birth and business certificates, bank statements, police reports and more.",
+    wa: "Hello WiNK CONSULT, I'd like help with partner services (e.g. US Board Registration, OSCE/NCLEX tuition, passport, police report).",
     body: `We have trustworthy partners who can help with:
 
+- US Board Registration for Nurses
 - OSCE & NCLEX tuition
+- Visa applications
 - Passports
 - Birth certificates
+- Business certificates
 - Bank statements
 - Police reports
 - And more`,
@@ -104,7 +103,7 @@ ${DRAFT}`,
 const faqs: [string, string, string][] = [
   ["MOH International Clearance", "Which group of nurses are required to clear themselves from the MOH?", "Any nurse or midwife who ever attended a public training institution (NMTC) for a 2-year or 3-year programme."],
   ["MOH International Clearance", "How can one get access to the MOH International Clearance?", "It can be purchased online on the MOH website. We can also help you with that."],
-  ["MOH International Clearance", "At what point does one have to clear themselves from the MOH?", "Depending on your cadre, it could be after school, after your rotation, or when you are permanently posted."],
+  ["MOH International Clearance", "At what point does one have to clear themselves from the MOH?", "Clearance can be done after school."],
   ["NMC Foreign Verification", "Can I request NMC Foreign Verification without doing my MOH International Clearance?", "**No**, if you ever attended a public training institution.\n\n**Yes**, if you attended a private institution or pursued a degree programme (4 years)."],
   ["NMC Foreign Verification", "Can we pay for the NMC Foreign Verification before we start our international process?", "No. You pay for your NMC Foreign Verification only when it's needed or requested."],
   ["NMC Foreign Verification", "Can NMC Ghana give me a Certificate of Good Standing for my UK process?", "Yes, they can, after the necessary payments are made. However, it isn't given to you; it is sent to the institution requesting it."],
@@ -140,7 +139,7 @@ export async function seed(sql: postgres.Sql, force = false) {
     insert into posts (slug, title, excerpt, body_md, status)
     values ('do-you-need-moh-clearance', 'Do you need MOH International Clearance?',
       'If you trained at a public institution (NMTC) on a 2- or 3-year programme, yes. Here is what to know.',
-      ${"If you trained at a public nursing or midwifery training college (NMTC) on a 2-year or 3-year programme, you need MOH International Clearance before you can request your NMC Foreign Verification.\n\n## When to get it\n\nDepending on your cadre, it could be after school, after your rotation, or when you are permanently posted.\n\n## How to get it\n\nIt can be purchased online on the Ministry of Health website. [Chat with us](/contact) and we'll guide you through it."},
+      ${"If you trained at a public nursing or midwifery training college (NMTC) on a 2-year or 3-year programme, you need MOH International Clearance before you can request your NMC Foreign Verification.\n\n## When to get it\n\nClearance can be done after school.\n\n## How to get it\n\nIt can be purchased online on the Ministry of Health website. [Chat with us](/contact) and we'll guide you through it."},
       'draft')
     on conflict (slug) do nothing`;
   await sql`insert into settings (key, value) values ('seeded', ${sql.json({ at: new Date().toISOString() })}) on conflict (key) do nothing`;
