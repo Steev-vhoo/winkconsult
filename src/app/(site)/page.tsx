@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { AnnouncementSection } from "@/components/site/Announcements";
 import { CtaBand } from "@/components/site/CtaBand";
 import { HeroFlight } from "@/components/site/HeroFlight";
 import { PostCard } from "@/components/site/PostCard";
-import { fmtDate, listClasses, listFaqs, listPublishedPosts, listServices } from "@/lib/content";
+import { fmtDate, listClasses, listLiveAnnouncements, listFaqs, listPublishedPosts, listServices } from "@/lib/content";
 import { countryCode, getSettings, waLink } from "@/lib/settings";
 
 export const revalidate = 300;
@@ -11,8 +12,8 @@ export const revalidate = 300;
 const DEST_GRADIENTS = ["d-uk", "d-us", "d-ca", "d-au", "d-ie"];
 
 export default async function Home() {
-  const [s, services, faqs, posts, classes] = await Promise.all([
-    getSettings(), listServices(), listFaqs(), listPublishedPosts(3), listClasses({ publicOnly: true }),
+  const [s, services, faqs, posts, classes, announcements] = await Promise.all([
+    getSettings(), listServices(), listFaqs(), listPublishedPosts(3), listClasses({ publicOnly: true }), listLiveAnnouncements(4),
   ]);
   const wa = waLink(s.contact.whatsapp, "Hello WiNK CONSULT, I'd like to make an enquiry.");
   const tiles = services.slice(0, 8);
@@ -62,6 +63,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <AnnouncementSection items={announcements.slice(0, 3)} more={announcements.length > 3} />
 
       <section className="section">
         <div className="container svc-split">

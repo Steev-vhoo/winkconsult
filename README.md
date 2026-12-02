@@ -94,6 +94,9 @@ Buy the domain from any registrar. In Vercel, open **Project → Settings → Do
   - **Cancelling** a class booking frees the seat on the website.
   - Use **Send confirmation on WhatsApp** to message the client a ready-written confirmation.
 - **Classes:** add a class with its start date, fee and number of seats. Untick **Show on website** to hide it, or set **Registration** to **Closed** to stop new bookings.
+- **Announcements:** for short, timely news such as "The MOH clearance portal is now open". Each one has a headline, a short message, an optional button and link, and an optional flyer image.
+  - Announcements show near the top of the Home page and on the Updates page. Tick **Also show in the bar at the top of every page** for urgent ones.
+  - Set **Show from** and **Show until** dates so an announcement appears and disappears on its own. **Pin** one to keep it first.
 - **Updates:** write a post and set it to **Published**. A future publish date schedules it. Changes appear on the site within about 5 minutes.
 - **Images:** upload a cover image for each update, and use **Insert image** in the editor to add photos inside the article. Under **Site settings → Home page**, upload the hero photo. Use JPG, PNG, WebP or GIF, up to 4 MB.
 - **Settings** (admins only): changing the WhatsApp number updates every WhatsApp button on the site. Opening hours control which consultation times people can choose.

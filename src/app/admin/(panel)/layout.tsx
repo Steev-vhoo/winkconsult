@@ -23,6 +23,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <SideLink href="/admin/bookings" count={c.book}>Bookings</SideLink>
           <SideLink href="/admin/classes">Classes</SideLink>
           <div className="group">Website</div>
+          <SideLink href="/admin/announcements">Announcements</SideLink>
           <SideLink href="/admin/posts">Updates (blog)</SideLink>
           {admin && <SideLink href="/admin/services">Services</SideLink>}
           {admin && <SideLink href="/admin/faqs">FAQs</SideLink>}

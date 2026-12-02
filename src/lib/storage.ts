@@ -24,7 +24,7 @@ export function hasFile(v: FormDataEntryValue | null): v is File {
   return typeof v === "object" && v !== null && "size" in v && v.size > 0;
 }
 
-export async function uploadImage(file: File, folder: "posts" | "site"): Promise<UploadResult> {
+export async function uploadImage(file: File, folder: "posts" | "site" | "announcements"): Promise<UploadResult> {
   if (!storageConfigured()) {
     return { ok: false, error: "Image uploads aren't switched on yet. In Vercel, connect a Blob store to this project (Storage → Blob), then redeploy." };
   }

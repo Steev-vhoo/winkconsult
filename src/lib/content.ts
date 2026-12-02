@@ -53,3 +53,36 @@ export function fmtDate(d: Date | string | null, opts: Intl.DateTimeFormatOption
   const date = typeof d === "string" ? new Date(d.length === 10 ? `${d}T00:00:00Z` : d) : d;
   return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...opts }).format(date);
 }
+
+/* ---------- Announcements ---------- */
+
+export type Announcement = {
+  id: string; title: string; message: string; style: "info" | "urgent" | "good";
+  link_url: string | null; link_label: string; image_url: string | null;
+  pinned: boolean; show_in_bar: boolean; starts_on: string | null; ends_on: string | null;
+  published: boolean; created_at: Date; updated_at: Date;
+};
+
+const ANN_COLS = sql`id, title, message, style, link_url, link_label, image_url, pinned, show_in_bar,
+  to_char(starts_on, 'YYYY-MM-DD') as starts_on, to_char(ends_on, 'YYYY-MM-DD') as ends_on, published, created_at, updated_at`;
+
+/** Announcements visible today (Ghana time = GMT), pinned first, then newest. */
+export const listLiveAnnouncements = (limit = 20) => sql<Announcement[]>`
+  select ${ANN_COLS} from announcements
+  where published and (starts_on is null or starts_on <= current_date) and (ends_on is null or ends_on >= current_date)
+  order by pinned desc, coalesce(starts_on, created_at::date) desc, created_at desc
+  limit ${limit}`;
+
+export const listAllAnnouncements = () => sql<Announcement[]>`
+  select ${ANN_COLS} from announcements order by pinned desc, created_at desc`;
+
+export const getAnnouncement = (id: string) => sql<Announcement[]>`select ${ANN_COLS} from announcements where id = ${id}`.then((r) => r[0]);
+
+/** Where an announcement stands today, for the dashboard. */
+export function announcementState(a: Pick<Announcement, "published" | "starts_on" | "ends_on">): "live" | "scheduled" | "expired" | "hidden" {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!a.published) return "hidden";
+  if (a.starts_on && a.starts_on > today) return "scheduled";
+  if (a.ends_on && a.ends_on < today) return "expired";
+  return "live";
+}

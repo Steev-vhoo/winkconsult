@@ -2,13 +2,15 @@ import Link from "next/link";
 import "../site.css";
 import { Icon } from "@/components/Icon";
 import { Nav } from "@/components/site/NavToggle";
-import { listServices } from "@/lib/content";
+import { listLiveAnnouncements, listServices } from "@/lib/content";
 import { fmtDay, getSettings, telLink, waLink } from "@/lib/settings";
 
 export const revalidate = 300;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [s, services] = await Promise.all([getSettings(), listServices()]);
+  const [s, services, live] = await Promise.all([getSettings(), listServices(), listLiveAnnouncements(10)]);
+  // The notice bar shows Site settings' notice if set, otherwise the top announcement marked "Show in top bar".
+  const barAnn = s.banner ? null : live.find((a) => a.show_in_bar);
   const wa = waLink(s.contact.whatsapp, "Hello WiNK CONSULT, I'd like to make an enquiry.");
   const core = services.filter((x) => x.category === "core").slice(0, 6);
 
@@ -16,6 +18,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       {s.banner && <div className="notice-bar">{s.banner}</div>}
+      {barAnn && (
+        <div className={`notice-bar ann-bar ann-bar-${barAnn.style}`}>
+          <strong>{barAnn.title}</strong>
+          <Link href="/blog#announcements">Details →</Link>
+        </div>
+      )}
       <header className="site-header">
         <nav className="container nav" aria-label="Main">
           <Link className="logo" href="/" aria-label="WiNK CONSULT home">

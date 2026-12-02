@@ -257,6 +257,73 @@ export async function deletePost(form: FormData) {
   redirect("/admin/posts?deleted=1");
 }
 
+/* ---------- Announcements ---------- */
+
+const dateOrNull = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+
+/** A button link: a page on this site (/…) or an https:// address. */
+function safeLink(raw: string) {
+  if (!raw) return null;
+  if (raw.startsWith("/") && !raw.startsWith("//")) return raw.slice(0, 300);
+  const v = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.toString().slice(0, 500) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveAnnouncement(form: FormData) {
+  const user = await requireUser();
+  const id = str(form, "id");
+  const title = z.string().min(3).max(140).parse(str(form, "title"));
+  const message = str(form, "message").slice(0, 600);
+  const style = z.enum(["info", "urgent", "good"]).catch("info").parse(str(form, "style"));
+  const linkRaw = str(form, "link_url");
+  const link = safeLink(linkRaw);
+  if (linkRaw && !link) redirect(`/admin/announcements/${id || "new"}?error=link`);
+  const linkLabel = str(form, "link_label").slice(0, 40);
+  const starts = dateOrNull(str(form, "starts_on"));
+  const ends = dateOrNull(str(form, "ends_on"));
+  if (starts && ends && ends < starts) redirect(`/admin/announcements/${id || "new"}?error=dates`);
+  const flags = { pinned: bool(form, "pinned"), bar: bool(form, "show_in_bar"), published: bool(form, "published") };
+
+  const old = id ? (await sql<{ image_url: string | null }[]>`select image_url from announcements where id = ${uuid.parse(id)}`)[0] : undefined;
+  let image = bool(form, "remove_image") ? null : old?.image_url ?? null;
+  let uploadError = "";
+  const file = form.get("image_file");
+  if (hasFile(file)) {
+    const up = await uploadImage(file, "announcements");
+    if (up.ok) image = up.url;
+    else uploadError = up.error;
+  }
+
+  let annId = id;
+  if (id) {
+    await sql`update announcements set title=${title}, message=${message}, style=${style}, link_url=${link}, link_label=${linkLabel},
+      image_url=${image}, pinned=${flags.pinned}, show_in_bar=${flags.bar}, starts_on=${starts}, ends_on=${ends},
+      published=${flags.published}, updated_at=now() where id=${uuid.parse(id)}`;
+  } else {
+    const [row] = await sql<{ id: string }[]>`insert into announcements
+      (title, message, style, link_url, link_label, image_url, pinned, show_in_bar, starts_on, ends_on, published, author_id)
+      values (${title}, ${message}, ${style}, ${link}, ${linkLabel}, ${image}, ${flags.pinned}, ${flags.bar}, ${starts}, ${ends}, ${flags.published}, ${user.id})
+      returning id`;
+    annId = row.id;
+  }
+  if (old?.image_url && old.image_url !== image) await deleteImage(old.image_url);
+  refreshSite();
+  redirect(`/admin/announcements/${annId}?${uploadError ? `error=upload&msg=${encodeURIComponent(uploadError)}` : "saved=1"}`);
+}
+
+export async function deleteAnnouncement(form: FormData) {
+  await requireUser();
+  const [gone] = await sql<{ image_url: string | null }[]>`delete from announcements where id = ${uuid.parse(str(form, "id"))} returning image_url`;
+  await deleteImage(gone?.image_url);
+  refreshSite();
+  redirect("/admin/announcements?deleted=1");
+}
+
 /* ---------- Settings ---------- */
 
 /** Accepts a profile link (or a bare handle) for one of the given sites; anything else is dropped. */
