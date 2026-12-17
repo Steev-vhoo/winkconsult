@@ -65,6 +65,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 {s.contact.whatsappGroup && (
                   <li><a href={s.contact.whatsappGroup} target="_blank" rel="noopener">Join our WhatsApp group</a></li>
                 )}
+                {s.contact.whatsappChannel && (
+                  <li><a href={s.contact.whatsappChannel} target="_blank" rel="noopener">Follow our WhatsApp channel</a></li>
+                )}
               </ul>
             </div>
             <div>

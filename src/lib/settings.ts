@@ -16,6 +16,7 @@ export type SiteSettings = {
     instagram: string; // full profile link, or empty to hide
     facebook: string; // full page link, or empty to hide
     whatsappGroup: string; // invite URL
+    whatsappChannel: string; // channel URL, or empty to hide
     address: string;
   };
   hours: { weekdays: DayHours; saturday: DayHours; sunday: DayHours };
@@ -45,9 +46,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     phone: "+233 24 037 3726",
     email: "winkconsult24@gmail.com",
     tiktok: "wink_consult",
-    instagram: "",
-    facebook: "",
+    instagram: "https://www.instagram.com/wink.consult/",
+    facebook: "https://www.facebook.com/share/19t6D6s9JE/",
     whatsappGroup: "https://chat.whatsapp.com/BzG98iptnDDDMwTGRBERUi",
+    whatsappChannel: "https://whatsapp.com/channel/0029Vb92Mmi4Y9loXCLws021",
     address: "",
   },
   hours: {

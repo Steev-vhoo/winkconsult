@@ -43,6 +43,9 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           </div>
           <div className="row2">
             <div><label htmlFor="whatsappGroup">WhatsApp group invite link</label><input id="whatsappGroup" name="whatsappGroup" type="url" defaultValue={s.contact.whatsappGroup} placeholder="https://chat.whatsapp.com/…" /></div>
+            <div><label htmlFor="whatsappChannel">WhatsApp channel link</label><input id="whatsappChannel" name="whatsappChannel" type="url" defaultValue={s.contact.whatsappChannel} placeholder="https://whatsapp.com/channel/…" /><p className="hint">Leave empty to hide.</p></div>
+          </div>
+          <div className="row2">
             <div><label htmlFor="address">Office address (optional)</label><input id="address" name="address" type="text" defaultValue={s.contact.address} /></div>
           </div>
         </fieldset>

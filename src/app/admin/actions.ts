@@ -346,6 +346,7 @@ export async function saveSettingsAction(form: FormData) {
   const cur = await getSettings();
   const day = (p: string) => ({ open: time.catch("09:00").parse(str(form, `${p}_open`)), close: time.catch("17:00").parse(str(form, `${p}_close`)), closed: bool(form, `${p}_closed`) });
   const group = str(form, "whatsappGroup");
+  const channel = str(form, "whatsappChannel");
   const next: SiteSettings = {
     banner: str(form, "banner").slice(0, 200),
     hero: {
@@ -362,6 +363,7 @@ export async function saveSettingsAction(form: FormData) {
       instagram: socialLink(str(form, "instagram"), ["instagram.com"]),
       facebook: socialLink(str(form, "facebook"), ["facebook.com", "fb.com", "fb.me"]),
       whatsappGroup: group && /^https:\/\/chat\.whatsapp\.com\//.test(group) ? group : "",
+      whatsappChannel: /^https:\/\/(www\.)?whatsapp\.com\/channel\/[\w-]+\/?$/.test(channel) ? channel.slice(0, 200) : "",
       address: str(form, "address").slice(0, 300),
     },
     hours: { weekdays: day("weekdays"), saturday: day("saturday"), sunday: day("sunday") },
