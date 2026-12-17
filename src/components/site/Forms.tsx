@@ -198,7 +198,7 @@ export function ReviewForm() {
         {e.rating && <p className="field-err" id="rating-err">{e.rating}</p>}
       </fieldset>
       <Field label="Your review" name="quote" error={e.quote}>
-        <textarea id="quote" name="quote" required placeholder="How did WiNK CONSULT help you? e.g. your MOH clearance, NMC verification or IELTS class." defaultValue={v.quote} {...inv("quote")} />
+        <textarea id="quote" name="quote" required placeholder="How did WiNK CONSULT help you? e.g. your MOH clearance, NMC verification, or IELTS or OET class." defaultValue={v.quote} {...inv("quote")} />
       </Field>
       <div className="form-row">
         <Field label="Your name" name="name" error={e.name}><input id="name" name="name" required autoComplete="name" placeholder="e.g. Ama O." defaultValue={v.name} {...inv("name")} /></Field>

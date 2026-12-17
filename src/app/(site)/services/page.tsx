@@ -9,7 +9,7 @@ import { fmtDay, getSettings, waLink } from "@/lib/settings";
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Services",
-  description: "MOH International Clearance, GH-NMC Foreign Verification, PIN Renewal, UK-NMC Registration, CBT and IELTS tuition for Ghanaian-trained nurses and midwives.",
+  description: "MOH International Clearance, GH-NMC Foreign Verification, PIN Renewal, UK-NMC Registration, CBT, IELTS and OET tuition for Ghanaian-trained nurses and midwives.",
 };
 
 export default async function Services() {

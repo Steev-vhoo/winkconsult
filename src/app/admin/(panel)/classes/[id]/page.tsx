@@ -31,7 +31,7 @@ export default async function EditClass({ params, searchParams }: { params: Prom
           <div>
             <label htmlFor="kind">Type</label>
             <input id="kind" name="kind" type="text" list="kinds" required defaultValue={c.kind} />
-            <datalist id="kinds"><option value="IELTS" /><option value="CBT" /><option value="OSCE" /><option value="NCLEX" /></datalist>
+            <datalist id="kinds"><option value="IELTS" /><option value="OET" /><option value="CBT" /><option value="OSCE" /><option value="NCLEX" /></datalist>
           </div>
         </div>
         <div><label htmlFor="description">Short description</label><textarea id="description" name="description" defaultValue={c.description} style={{ minHeight: 80 }} /></div>
