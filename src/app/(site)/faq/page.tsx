@@ -7,7 +7,7 @@ import { getSettings, waLink } from "@/lib/settings";
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Answers to common questions about MOH International Clearance, NMC Foreign Verification, GH-NMC PIN renewal and IELTS.",
+  description: "Answers to common questions about MOH International Clearance, NMC Foreign Verification, GH-NMC PIN renewal, IELTS and OET.",
 };
 
 export default async function FaqPage() {

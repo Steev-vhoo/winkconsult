@@ -72,7 +72,7 @@ export default async function Home() {
           <div>
             <span className="eyebrow">Our services</span>
             <h2>Complete support for your journey abroad</h2>
-            <p className="lead">From MOH clearance to UK-NMC registration, CBT and IELTS, we handle the paperwork and exams that stand between you and your international nursing career.</p>
+            <p className="lead">From MOH clearance to UK-NMC registration, CBT, IELTS and OET, we handle the paperwork and exams that stand between you and your international nursing career.</p>
             <Link className="btn btn-primary" href="/services">Explore our services →</Link>
           </div>
           <div className="tile-grid">

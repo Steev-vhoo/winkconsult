@@ -10,7 +10,7 @@ export default async function Classes({ searchParams }: { searchParams: Promise<
   const [sp, rows] = await Promise.all([searchParams, listClasses()]);
   return (
     <>
-      <Topbar title="Classes" sub="IELTS, CBT and other classes people can book on the website.">
+      <Topbar title="Classes" sub="IELTS, OET, CBT and other classes people can book on the website.">
         <Link className="btn btn-green" href="/admin/classes/new">+ New class</Link>
       </Topbar>
       <Flash sp={sp} />

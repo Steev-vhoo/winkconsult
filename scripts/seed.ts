@@ -63,14 +63,17 @@ Prepare for the CBT with tuition from WiNK. See open classes on our [Classes pag
 ${DRAFT}`,
   },
   {
-    slug: "ielts", title: "IELTS Tuition & Booking", icon: "book", tile: "Exams",
-    summary: "IELTS lessons and exam booking to help you reach the score your destination needs.",
-    wa: "Hello WiNK CONSULT, I'm interested in your IELTS tuition.",
+    slug: "ielts", title: "IELTS & OET Tuition & Booking", icon: "book", tile: "Exams",
+    summary: "IELTS and OET lessons and exam booking to help you reach the score your destination needs.",
+    wa: "Hello WiNK CONSULT, I'm interested in your IELTS or OET tuition.",
     body: `### IELTS tuition
 Expert IELTS lessons to prepare you for the score you need to practise abroad. See open classes on our [Classes page](/classes).
 
+### OET tuition
+OET (Occupational English Test) is the English test made for healthcare professionals, with a version for nurses. We prepare you for the grades you need to practise abroad. See open classes on our [Classes page](/classes).
+
 ### Exam booking
-We help you register for the right IELTS test. The type you need depends on your purpose and the country you're taking it to.
+We help you register for the right IELTS or OET test. The one you need depends on your purpose and the country you're taking it to.
 
 ### Good to know
 IELTS results expire after two years, so plan your test date around your application timeline.`,
@@ -110,6 +113,7 @@ const faqs: [string, string, string][] = [
   ["NMC PIN Renewal", "How can I renew my GH-NMC PIN as a nurse or midwife in the diaspora?", "You pay £90 or $100 on the WCEA app to get access to accumulate enough CPD points to renew your GH-NMC PIN."],
   ["NMC PIN Renewal", "Do we renew our GH-NMC PINs after the 4- or 5-year validity period on the card?", "No. PIN renewal is done once every year."],
   ["IELTS", "Which type of IELTS exam should I register for?", "That depends on your purpose and the place you'd like to take it to. Message us and we'll help you choose."],
+  ["IELTS", "Should I take IELTS or OET?", "Both are English tests accepted for nursing registration in many countries. OET is made for healthcare professionals and uses healthcare situations. Message us and we'll help you choose the right one for your destination."],
   ["IELTS", "Does the IELTS expire?", "Yes. IELTS results expire after two years."],
 ];
 

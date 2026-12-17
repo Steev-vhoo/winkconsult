@@ -7,7 +7,7 @@ import { fmtDay, getSettings, slotsFor } from "@/lib/settings";
 export const dynamic = "force-dynamic"; // seat counts must be live
 export const metadata: Metadata = {
   title: "Classes & Booking",
-  description: "Book a seat in WiNK CONSULT's IELTS and CBT classes, or book a consultation.",
+  description: "Book a seat in WiNK CONSULT's IELTS, OET and CBT classes, or book a consultation.",
 };
 
 export default async function Classes({ searchParams }: { searchParams: Promise<{ class?: string }> }) {
@@ -19,7 +19,7 @@ export default async function Classes({ searchParams }: { searchParams: Promise<
   return (
     <>
       <PageHero eyebrow="Classes & booking" title="Book your seat or a consultation"
-        lead="Join an upcoming IELTS or CBT class, or book a one-to-one consultation to plan your next steps." />
+        lead="Join an upcoming IELTS, OET or CBT class, or book a one-to-one consultation to plan your next steps." />
       <section className="section">
         <div className="container">
           <div className="section-head"><span className="eyebrow">Upcoming classes</span><h2>Open for registration</h2></div>

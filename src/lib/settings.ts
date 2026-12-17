@@ -31,7 +31,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     title: "Your Global Nursing Journey,",
     accent: "Made Simple.",
     image: "",
-    lead: "Reliable, transparent and stress-free support with MOH International Clearance, NMC Foreign Verification, NMC PIN Renewal, UK-NMC Registration, CBT and IELTS tuition, at home and in the diaspora.",
+    lead: "Reliable, transparent and stress-free support with MOH International Clearance, NMC Foreign Verification, NMC PIN Renewal, UK-NMC Registration, CBT, IELTS and OET tuition, at home and in the diaspora.",
   },
   brand: { tagline: "Your Global Nursing Journey, Made Simple", hashtag: "#ReliablyConvenient" },
   about: {
@@ -40,7 +40,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     vision:
       "To be the most trusted consultancy for Ghanaian nurses and midwives, empowering them to achieve their global career dreams with confidence and ease.",
     mission:
-      "To provide reliable, transparent and stress-free support to Ghanaian-trained nurses and midwives at home and in the diaspora, through MOH International Clearance, NMC Verification, NMC PIN Renewal and expert IELTS tuition, guiding them every step of the way to international opportunities.",
+      "To provide reliable, transparent and stress-free support to Ghanaian-trained nurses and midwives at home and in the diaspora, through MOH International Clearance, NMC Verification, NMC PIN Renewal and expert IELTS and OET tuition, guiding them every step of the way to international opportunities.",
   },
   contact: {
     whatsapp: "+233 20 837 6517",
