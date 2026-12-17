@@ -2,6 +2,7 @@ import { Flash, Topbar } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
 import { type DayHours, getSettings } from "@/lib/settings";
 import { emailConfigured } from "@/lib/email";
+import { paystackConfigured, paystackTestMode } from "@/lib/payments";
 import { MAX_IMAGE_MB, storageConfigured } from "@/lib/storage";
 import { saveSettingsAction, sendTestAlert } from "../../actions";
 
@@ -25,7 +26,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   return (
     <>
       <Topbar title="Site settings" sub="Contact details, opening hours and the main text across the website." />
-      <Flash sp={sp} messages={{ email: `“${sp.bad ?? ""}” isn't a valid email address. Nothing was saved.`, upload: `The photo wasn't uploaded: ${sp.msg ?? ""} Nothing was saved.` }} />
+      <Flash sp={sp} messages={{ email: `“${sp.bad ?? ""}” isn't a valid email address. Nothing was saved.`, upload: `The photo wasn't uploaded: ${sp.msg ?? ""} Nothing was saved.`, fee: "The consultation fee should be a number of cedis, e.g. 200 or 150.50. Nothing was saved." }} />
       <form className="f" action={saveSettingsAction}>
         <fieldset className="box f">
           <legend>Contact details</legend>
@@ -63,13 +64,35 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             <label htmlFor="notify_emails">Send an email to</label>
             <textarea id="notify_emails" name="notify_emails" defaultValue={s.notify.emails.join("\n")} style={{ minHeight: 80 }} placeholder="winkconsult24@gmail.com" />
             <p className="hint">
-              One address per line (up to 10). Everyone listed gets an email for each new enquiry, with the message and a WhatsApp reply button.
+              One address per line (up to 10). Everyone listed gets an email for each new enquiry, with the message and a WhatsApp reply button, and for each online payment received.
               {fallback && ` Currently using the NOTIFY_TO fallback: ${process.env.NOTIFY_TO}.`}
             </p>
           </div>
           <div className="actions">
             <button className="btn btn-ghost btn-sm" formAction={sendTestAlert} formNoValidate disabled={!configured}>Send a test email</button>
             <span className="hint" style={{ margin: 0 }}>Uses the saved addresses. Save first if you changed them.</span>
+          </div>
+        </fieldset>
+
+        <fieldset className="box f" id="payments" style={{ scrollMarginTop: 20 }}>
+          <legend>Online payments (Paystack)</legend>
+          {paystackConfigured() ? (
+            <div className={`flash ${paystackTestMode() ? "err" : "ok"}`} style={{ margin: 0 }}>
+              {paystackTestMode()
+                ? "Paystack is in TEST mode: no real money is taken. Switch PAYSTACK_SECRET_KEY to your live key when you're ready."
+                : "Paystack is switched on. Clients can pay for bookings online."}
+            </div>
+          ) : (
+            <div className="flash err" style={{ margin: 0 }}>
+              Online payment isn&apos;t switched on yet. Add <code>PAYSTACK_SECRET_KEY</code> in the hosting settings. See the README.
+            </div>
+          )}
+          <div className="row2">
+            <div>
+              <label htmlFor="consultation_fee">Consultation fee (GH₵)</label>
+              <input id="consultation_fee" name="consultation_fee" type="text" inputMode="decimal" defaultValue={s.payments.consultationFee ? String(s.payments.consultationFee / 100) : ""} placeholder="e.g. 200" />
+              <p className="hint">Clients can pay this online after booking a consultation. Leave empty if consultations are free or paid another way. Class fees are set on each class.</p>
+            </div>
           </div>
         </fieldset>
 

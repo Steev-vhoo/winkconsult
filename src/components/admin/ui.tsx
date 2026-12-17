@@ -6,6 +6,7 @@ export const STATUS_LABEL: Record<string, string> = {
   pending: "Pending", confirmed: "Confirmed", cancelled: "Cancelled", completed: "Completed",
   draft: "Draft", published: "Published", open: "Open", closed: "Closed", hidden: "Hidden",
   admin: "Admin", staff: "Staff",
+  paid: "Paid", unpaid: "Unpaid", success: "Paid", failed: "Failed", abandoned: "Not completed",
 };
 
 export function Pill({ status }: { status: string }) {

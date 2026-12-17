@@ -8,9 +8,10 @@ export const dynamic = "force-dynamic";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const [c] = await sql<{ enq: number; book: number }[]>`
+  const [c] = await sql<{ enq: number; book: number; rev: number }[]>`
     select (select count(*)::int from enquiries where status = 'new') as enq,
-           (select count(*)::int from bookings where status = 'pending') as book`;
+           (select count(*)::int from bookings where status = 'pending') as book,
+           (select count(*)::int from testimonials where status = 'pending') as rev`;
   const admin = user.role === "admin";
   return (
     <div className="shell">
@@ -25,6 +26,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <div className="group">Website</div>
           <SideLink href="/admin/announcements">Announcements</SideLink>
           <SideLink href="/admin/posts">Updates (blog)</SideLink>
+          <SideLink href="/admin/testimonials" count={c.rev}>Reviews</SideLink>
           {admin && <SideLink href="/admin/services">Services</SideLink>}
           {admin && <SideLink href="/admin/faqs">FAQs</SideLink>}
           {admin && <SideLink href="/admin/settings">Site settings</SideLink>}

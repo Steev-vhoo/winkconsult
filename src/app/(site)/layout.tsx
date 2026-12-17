@@ -60,6 +60,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 <li><Link href="/about">About us</Link></li>
                 <li><Link href="/classes">Classes &amp; booking</Link></li>
                 <li><Link href="/blog">Updates</Link></li>
+                <li><Link href="/reviews">Reviews</Link></li>
                 <li><Link href="/faq">FAQ</Link></li>
                 <li><Link href="/contact">Contact</Link></li>
                 {s.contact.whatsappGroup && (

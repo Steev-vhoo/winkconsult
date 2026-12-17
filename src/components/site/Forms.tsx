@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import { type FormState, submitBooking, submitEnquiry } from "@/app/(site)/actions";
+import { type FormState, submitBooking, submitEnquiry, submitReview } from "@/app/(site)/actions";
 import { ICONS } from "@/lib/icons";
 
 const WaIcon = () => <span className="i" dangerouslySetInnerHTML={{ __html: ICONS.wa }} />;
@@ -21,6 +21,12 @@ function Result({ state }: { state: FormState }) {
   return (
     <div className={`form-msg ${state.ok ? "ok" : "err"}`} role={state.ok ? "status" : "alert"}>
       <p style={{ margin: 0 }}>{state.message}</p>
+      {state.ok && state.pay && (
+        <p style={{ margin: "12px 0 0" }}>
+          <a className="btn btn-gold" href={state.pay.url}>Pay {state.pay.amount} now</a>
+          <span className="form-note" style={{ display: "block", marginTop: 6 }}>Secure checkout by Paystack: Mobile Money, card or bank.</span>
+        </p>
+      )}
       {state.ok && state.waUrl && (
         <p style={{ margin: "12px 0 0" }}>
           <a className="btn btn-wa" href={state.waUrl} target="_blank" rel="noopener"><WaIcon /> Also message us on WhatsApp</a>
@@ -162,6 +168,50 @@ export function BookingForm({ classes, topics, slots, initialClass, today }: {
         {pending ? "Booking…" : type === "class" ? "Reserve my seat" : "Request consultation"}
       </button>
       <p className="form-note">We&apos;ll contact you on WhatsApp or by phone to confirm.</p>
+    </form>
+  );
+}
+
+/* ---------- Review form ---------- */
+
+export function ReviewForm() {
+  const [state, action, pending] = useActionState(submitReview, null);
+  const [rating, setRating] = useState(0);
+  if (state?.ok) return <Result state={state} />;
+  const e = state?.errors ?? {};
+  const v = state?.values ?? {};
+  const inv = (k: string) => (e[k] ? { "aria-invalid": true, "aria-describedby": `${k}-err` } : {});
+  const shown = rating || Number(v.rating) || 0;
+  return (
+    <form className="form" action={action} noValidate>
+      <Honeypot />
+      <fieldset className="stars-input" aria-describedby={e.rating ? "rating-err" : undefined}>
+        <legend>Your rating</legend>
+        <div className="stars-row">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <label key={n} className={n <= shown ? "on" : ""}>
+              <input type="radio" name="rating" value={n} checked={shown === n} onChange={() => setRating(n)} />
+              <span aria-hidden="true">★</span><span className="sr-only">{n} star{n > 1 ? "s" : ""}</span>
+            </label>
+          ))}
+        </div>
+        {e.rating && <p className="field-err" id="rating-err">{e.rating}</p>}
+      </fieldset>
+      <Field label="Your review" name="quote" error={e.quote}>
+        <textarea id="quote" name="quote" required placeholder="How did WiNK CONSULT help you? e.g. your MOH clearance, NMC verification or IELTS class." defaultValue={v.quote} {...inv("quote")} />
+      </Field>
+      <div className="form-row">
+        <Field label="Your name" name="name" error={e.name}><input id="name" name="name" required autoComplete="name" placeholder="e.g. Ama O." defaultValue={v.name} {...inv("name")} /></Field>
+        <Field label="About you (optional)" name="detail" error={e.detail}><input id="detail" name="detail" placeholder="e.g. RN, now working in the UK" defaultValue={v.detail} {...inv("detail")} /></Field>
+      </div>
+      <Field label="Phone or email (optional, not shown)" name="contact"><input id="contact" name="contact" placeholder="So we can thank you or ask a question" defaultValue={v.contact} /></Field>
+      <div>
+        <label className="check-line"><input type="checkbox" name="consent" defaultChecked={v.consent === "on"} {...inv("consent")} /> I agree that WiNK CONSULT can show my review and name on its website.</label>
+        {e.consent && <p className="field-err" id="consent-err">{e.consent}</p>}
+      </div>
+      {state && !state.ok && <Result state={state} />}
+      <button className="btn btn-gold" type="submit" disabled={pending}>{pending ? "Sending…" : "Send my review"}</button>
+      <p className="form-note">Reviews appear once our team has checked them.</p>
     </form>
   );
 }

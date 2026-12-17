@@ -22,6 +22,7 @@ export type SiteSettings = {
   hours: { weekdays: DayHours; saturday: DayHours; sunday: DayHours };
   destinations: string[];
   notify: { emails: string[] }; // staff who get an email for each new enquiry
+  payments: { consultationFee: number }; // online fee for a consultation, in pesewas (0 = no online payment)
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -59,6 +60,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   destinations: ["United Kingdom", "United States", "Canada", "Australia", "Ireland"],
   notify: { emails: [] },
+  payments: { consultationFee: 0 },
 };
 
 function merge<T>(base: T, over: unknown): T {
