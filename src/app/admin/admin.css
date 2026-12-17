@@ -80,7 +80,7 @@ table.t { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .pill.in_progress { background: #FFF4DB; color: var(--amber); }
 .pill.done, .pill.confirmed, .pill.published, .pill.open, .pill.completed { background: #E6F6EC; color: #157A3B; }
 .pill.archived, .pill.cancelled, .pill.draft, .pill.closed, .pill.hidden { background: #EEF0F4; color: #5D6778; }
-.pill.paid, .pill.success { background: #E6F6EC; color: #157A3B; }
+.pill.paid, .pill.success, .pill.sent { background: #E6F6EC; color: #157A3B; }
 .pill.unpaid, .pill.abandoned { background: #FFF4DB; color: var(--amber); }
 .pill.failed { background: #FDECEC; color: #A12626; }
 .pill.admin { background: #E9E6FB; color: #5032B5; }

@@ -135,7 +135,11 @@ export async function confirmPayment(reference: string): Promise<{ bookingId: st
       update bookings set paid_at = coalesce(paid_at, now()),
         status = case when status = 'pending' then 'confirmed' else status end, updated_at = now()
       where id = ${p.booking_id} returning id`;
-    if (b) await notifyPayment(reference).catch((e) => console.error("[payment-alert]", e));
+    if (b) {
+      await notifyPayment(reference).catch((e) => console.error("[payment-alert]", e));
+      const { sendBookingEmail } = await import("./client-email");
+      await sendBookingEmail(b.id, "paid").catch((e) => console.error("[client-email]", e));
+    }
   }
   return { bookingId: p.booking_id, status };
 }

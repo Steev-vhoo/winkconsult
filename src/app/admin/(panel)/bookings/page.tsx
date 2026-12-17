@@ -42,7 +42,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <Topbar title="Bookings" sub="Class seats and consultation requests from the website.">
+      <Topbar title="Bookings" sub="Class seats and consultation requests from the website. Clients with an email address are emailed when you confirm or cancel.">
         <a className="btn btn-ghost" href={`/admin/export/bookings?status=${status}${classId ? `&class=${classId}` : ""}`}>Export CSV</a>
       </Topbar>
       <Flash sp={sp} />

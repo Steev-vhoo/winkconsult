@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { getClass } from "@/lib/content";
 import { sql } from "@/lib/db";
+import { sendBookingEmail, sendEnquiryReceived } from "@/lib/client-email";
 import { notifyNewEnquiry } from "@/lib/notify";
 import { fmtGhs, newPayToken, paystackConfigured } from "@/lib/payments";
 import { ipHash } from "@/lib/security";
@@ -60,6 +61,7 @@ export async function submitEnquiry(_: FormState, form: FormData): Promise<FormS
   revalidatePath("/admin", "layout");
   // Email staff after the response is sent, so the visitor never waits on (or sees) email problems.
   after(() => notifyNewEnquiry(id).catch((err) => console.error("[enquiry-alert]", err)));
+  if (d.email) after(() => sendEnquiryReceived(id).catch((err) => console.error("[client-email]", err)));
 
   const s = await getSettings();
   const text = [`Hello WiNK CONSULT, I just sent an enquiry on your website.`, `Name: ${d.name}`, d.service && `Service: ${d.service}`, d.message]
@@ -127,6 +129,8 @@ export async function submitBooking(_: FormState, form: FormData): Promise<FormS
     });
     if (result === "full") return { ok: false, message: "Sorry, that class is full. Message us on WhatsApp to join the waiting list.", errors: { class_id: "Class is full" }, values };
     revalidatePath("/", "layout");
+    const bookingId = result;
+    if (d.email) after(() => sendBookingEmail(bookingId, "received").catch((err) => console.error("[client-email]", err)));
     const pay = c.fee_pesewas && paystackConfigured() ? { url: `/pay/${result}?t=${encodeURIComponent(token)}`, amount: fmtGhs(c.fee_pesewas) } : undefined;
     return {
       ok: true,
@@ -152,6 +156,7 @@ export async function submitBooking(_: FormState, form: FormData): Promise<FormS
   const [row] = await sql<{ id: string }[]>`insert into bookings (type, name, phone, email, topic, preferred_date, preferred_time, message, location, ip_hash, amount_pesewas, pay_token)
             values ('consultation', ${d.name}, ${d.phone}, ${d.email}, ${d.topic}, ${d.preferred_date}, ${d.preferred_time}, ${d.message}, ${location}, ${ip}, ${fee}, ${token}) returning id`;
   revalidatePath("/admin", "layout");
+  if (d.email) after(() => sendBookingEmail(row.id, "received").catch((err) => console.error("[client-email]", err)));
   const pay = fee && paystackConfigured() ? { url: `/pay/${row.id}?t=${encodeURIComponent(token)}`, amount: fmtGhs(fee) } : undefined;
   return {
     ok: true,
