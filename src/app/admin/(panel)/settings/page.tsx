@@ -74,6 +74,16 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           </div>
         </fieldset>
 
+        <fieldset className="box f" id="client-emails" style={{ scrollMarginTop: 20 }}>
+          <legend>Emails to clients</legend>
+          <label className="check"><input type="checkbox" name="client_emails" defaultChecked={s.clientEmails.enabled} /> Email clients about their bookings and enquiries</label>
+          <p className="hint" style={{ marginTop: 0 }}>
+            When a client gives an email address, they get an email when they book, when you confirm or cancel the booking, when they pay online,
+            and when they send an enquiry. Replies go to the email address under Contact details.
+            {!configured && " Email sending isn't switched on yet (see Email alerts below)."}
+          </p>
+        </fieldset>
+
         <fieldset className="box f" id="payments" style={{ scrollMarginTop: 20 }}>
           <legend>Online payments (Paystack)</legend>
           {paystackConfigured() ? (

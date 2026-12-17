@@ -8,6 +8,7 @@ import { slugify } from "@/lib/content";
 import { sql } from "@/lib/db";
 import { ICON_NAMES } from "@/lib/icons";
 import { isEmail } from "@/lib/email";
+import { type BookingEmailKind, sendBookingEmail } from "@/lib/client-email";
 import { notifyNewEnquiry } from "@/lib/notify";
 import { newPayToken, parseGhs } from "@/lib/payments";
 import { getSettings, saveSettings, type SiteSettings } from "@/lib/settings";
@@ -80,10 +81,18 @@ export async function deleteEnquiry(form: FormData) {
 
 const BOOK_STATUS = z.enum(["pending", "confirmed", "cancelled", "completed"]);
 
+/** After staff confirm or cancel a booking, email the client (once per kind). Returns a flash flag. */
+async function emailStatusChange(id: string, from: string | undefined, to: string) {
+  if (from === to || (to !== "confirmed" && to !== "cancelled")) return "";
+  const r = await sendBookingEmail(id, to).catch((e) => ({ ok: false as const, error: String(e) }));
+  return r.ok ? "emailed" : "error" in r ? "emailfail" : "";
+}
+
 export async function updateBooking(form: FormData) {
   await requireUser();
   const id = uuid.parse(str(form, "id"));
   const status = BOOK_STATUS.parse(str(form, "status"));
+  const [prev] = await sql<{ status: string }[]>`select status from bookings where id = ${id}`;
   const notes = str(form, "notes").slice(0, 5000);
   let amount: number | null;
   try {
@@ -100,13 +109,30 @@ export async function updateBooking(form: FormData) {
                    else null end,
     updated_at = now() where id = ${id}`;
   revalidatePath("/", "layout");
-  redirect(`/admin/bookings/${id}?saved=1`);
+  const mail = bool(form, "email_client") ? await emailStatusChange(id, prev?.status, status) : "";
+  redirect(`/admin/bookings/${id}?saved=1${mail ? `&mail=${mail}` : ""}`);
 }
 
 export async function setBookingStatus(form: FormData) {
   await requireUser();
-  await sql`update bookings set status = ${BOOK_STATUS.parse(str(form, "status"))}, updated_at = now() where id = ${uuid.parse(str(form, "id"))}`;
+  const id = uuid.parse(str(form, "id"));
+  const status = BOOK_STATUS.parse(str(form, "status"));
+  const [prev] = await sql<{ status: string }[]>`select status from bookings where id = ${id}`;
+  await sql`update bookings set status = ${status}, updated_at = now() where id = ${id}`;
+  await emailStatusChange(id, prev?.status, status);
   revalidatePath("/", "layout");
+}
+
+const MANUAL_EMAILS = z.enum(["received", "confirmed", "cancelled", "paid", "payment_link"]);
+
+/** Staff button: email (or re-email) the client a booking message. */
+export async function emailBookingClient(form: FormData) {
+  await requireUser();
+  const id = uuid.parse(str(form, "id"));
+  const kind = MANUAL_EMAILS.parse(str(form, "kind")) as BookingEmailKind;
+  const r = await sendBookingEmail(id, kind, { force: true });
+  const msg = r.ok ? "" : "skipped" in r ? r.skipped : r.error;
+  redirect(`/admin/bookings/${id}?mail=${r.ok ? "emailed" : "emailfail"}${msg ? `&msg=${encodeURIComponent(msg)}` : ""}`);
 }
 
 export async function deleteBooking(form: FormData) {
@@ -392,6 +418,7 @@ export async function saveSettingsAction(form: FormData) {
     destinations: str(form, "destinations").split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 12),
     notify: { emails: [] },
     payments: { consultationFee: 0 },
+    clientEmails: { enabled: bool(form, "client_emails") },
   };
   try {
     next.payments.consultationFee = parseGhs(str(form, "consultation_fee")) ?? 0;

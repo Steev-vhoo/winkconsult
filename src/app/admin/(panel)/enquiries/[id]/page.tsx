@@ -15,6 +15,8 @@ export default async function EnquiryDetail({ params, searchParams }: { params: 
   const [e] = await sql<{ id: string; name: string; phone: string; email: string; location: string; service: string; message: string; status: string; notes: string; created_at: Date; updated_at: Date; notified_at: Date | null; notify_error: string }[]>`
     select * from enquiries where id = ${id}`;
   if (!e) notFound();
+  const [ack] = await sql<{ status: string; error: string; created_at: Date }[]>`
+    select status, error, created_at from client_emails where enquiry_id = ${e.id} and kind = 'enquiry_received' order by created_at desc limit 1`;
 
   return (
     <>
@@ -34,6 +36,7 @@ export default async function EnquiryDetail({ params, searchParams }: { params: 
             <dt>Email</dt><dd>{e.email || "–"}</dd>
             <dt>Location</dt><dd>{e.location || "–"}</dd>
             <dt>Service</dt><dd>{e.service || "–"}</dd>
+            {e.email && <><dt>Client emailed</dt><dd>{ack ? (ack.status === "sent" ? `“We've received your message”, ${fmtDateTime(ack.created_at)}` : `Not sent: ${ack.error}`) : "No"}</dd></>}
           </dl>
           <div className="msg">{e.message || "No message."}</div>
           <form action={resendEnquiryAlert} className="actions" style={{ marginTop: 16, fontSize: ".86rem", color: "var(--muted)" }}>

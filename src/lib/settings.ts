@@ -23,6 +23,7 @@ export type SiteSettings = {
   destinations: string[];
   notify: { emails: string[] }; // staff who get an email for each new enquiry
   payments: { consultationFee: number }; // online fee for a consultation, in pesewas (0 = no online payment)
+  clientEmails: { enabled: boolean }; // email clients about their bookings and enquiries
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -61,6 +62,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   destinations: ["United Kingdom", "United States", "Canada", "Australia", "Ireland"],
   notify: { emails: [] },
   payments: { consultationFee: 0 },
+  clientEmails: { enabled: true },
 };
 
 function merge<T>(base: T, over: unknown): T {

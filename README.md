@@ -6,7 +6,8 @@ The public website for WiNK CONSULT, plus a private dashboard where WiNK's staff
 - **Online payments:** clients can pay class and consultation fees with Paystack (Mobile Money, card or bank) right after booking, or from a payment link staff send on WhatsApp
 - **Admin dashboard** (`/admin`):
   - **Enquiries:** inbox for the contact form, with status, internal notes, a WhatsApp reply button and CSV export
-  - **Email alerts:** staff get an email for every new enquiry, with the message, a WhatsApp reply button and a link to the dashboard
+  - **Email alerts:** staff get an email for every new enquiry and every online payment
+  - **Emails to clients:** clients who give an email address are emailed when they book, when staff confirm or cancel, when they pay online, and when they send an enquiry. Each booking shows what was sent, with buttons to send again.
   - **Bookings:** class seats and consultation requests; confirm, cancel or complete them, send a WhatsApp confirmation, see who has paid, send a payment link, export to CSV
   - **Reviews:** approve reviews sent from the website, add testimonials clients sent you, feature the best ones on the home page
   - **Classes:** create IELTS, CBT and other classes with dates, fee and seat limits; the site shows live seats left and stops taking bookings when a class is full
@@ -83,6 +84,8 @@ The site runs in Vercel's London region (`lhr1`), close to a London Neon databas
    - Until a domain is verified, Resend only sends from `onboarding@resend.dev`, and only to the email address you signed up to Resend with. That's enough for a first test.
 3. Redeploy. Then, in the dashboard, open **Site settings → Email alerts**, enter the addresses that should get alerts (one per line), save, and press **Send a test email**.
 
+**Emails to clients** go through the same Resend account. They only reach clients once WiNK's domain is verified in Resend and `EMAIL_FROM` uses it: with `onboarding@resend.dev`, Resend only delivers to your own address. Replies go to the email under **Site settings → Contact details**. Switch client emails off or on under **Site settings → Emails to clients**.
+
 Each enquiry shows whether its alert was sent. If sending failed (for example during an outage), staff can press **Send alert** to try again. Email problems never stop a visitor's enquiry from being saved.
 
 ### 5. Online payments: Paystack
@@ -119,6 +122,7 @@ Buy the domain from any registrar. In Vercel, open **Project → Settings → Do
   - Use **Send confirmation on WhatsApp** to message the client a ready-written confirmation.
   - **Payment** shows whether the client has paid online. To ask for payment, set **Amount to pay**, save, and press **Send payment link on WhatsApp**.
   - If a client pays another way (cash, MoMo transfer), tick **Paid** so the list stays accurate.
+  - Clients who gave an email address are emailed automatically when they book, when you **confirm** or **cancel**, and when they pay. On a booking, untick **Email the client** before saving if you don't want to email them about that change. **Emails to the client** lists everything sent, with buttons to send again.
 - **Reviews:** reviews sent from the website wait under **Reviews** (the green number shows how many) until someone approves them. Set one to **Shown on website** to approve it, or **Hidden** to keep it off the site. Use **Add testimonial** for kind words a client sent you on WhatsApp, with their permission. **Featured** reviews show first, and on the Home page.
 - **Classes:** add a class with its start date, fee and number of seats. Fill in **Online payment amount** so clients can pay with Paystack when they book. Untick **Show on website** to hide it, or set **Registration** to **Closed** to stop new bookings.
 - **Announcements:** for short, timely news such as "The MOH clearance portal is now open". Each one has a headline, a short message, an optional button and link, and an optional flyer image.
@@ -143,5 +147,5 @@ Buy the domain from any registrar. In Vercel, open **Project → Settings → Do
 
 ## Not included yet
 
-- **Alerts for bookings, and SMS alerts.** Only new enquiries trigger an email. Bookings could use the same mechanism.
+- **SMS alerts, and staff alerts for new bookings.** Staff are emailed about new enquiries and payments, but not about new bookings (they show in the sidebar).
 - **Refunds.** Refunds are made in the Paystack dashboard. The website doesn't hear about them, so a refunded booking still shows **Paid**: add a note on the booking and cancel it.
