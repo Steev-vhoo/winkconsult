@@ -12,7 +12,7 @@ export type Post = {
 export type ClassRow = {
   id: string; title: string; kind: string; description: string; start_date: string | null; schedule: string;
   mode: "Online" | "In person" | "Hybrid"; location: string; capacity: number; price: string;
-  status: "open" | "closed"; published: boolean; taken: number;
+  status: "open" | "closed"; published: boolean; taken: number; fee_pesewas: number | null;
 };
 
 export const listServices = (all = false) =>
@@ -86,3 +86,20 @@ export function announcementState(a: Pick<Announcement, "published" | "starts_on
   if (a.ends_on && a.ends_on < today) return "expired";
   return "live";
 }
+
+/* ---------- Reviews & testimonials ---------- */
+
+export type Testimonial = {
+  id: string; name: string; detail: string; quote: string; rating: number | null; photo_url: string | null;
+  status: "pending" | "published" | "hidden"; source: "website" | "staff"; featured: boolean; sort_order: number;
+  contact: string; created_at: Date; updated_at: Date;
+};
+
+/** Published reviews: featured first, then by order, then newest. */
+export const listPublishedTestimonials = (limit = 200) => sql<Testimonial[]>`
+  select * from testimonials where status = 'published'
+  order by featured desc, sort_order, created_at desc limit ${limit}`;
+
+export const testimonialStats = () => sql<{ n: number; avg: number | null }[]>`
+  select count(*)::int as n, round(avg(rating)::numeric, 1)::float as avg
+  from testimonials where status = 'published' and rating is not null`.then((r) => r[0]);

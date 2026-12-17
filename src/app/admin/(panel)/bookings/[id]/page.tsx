@@ -5,6 +5,7 @@ import { Flash, fmtDateTime, Pill, Topbar, WaClient } from "@/components/admin/u
 import { requireUser } from "@/lib/auth";
 import { fmtDate } from "@/lib/content";
 import { sql } from "@/lib/db";
+import { fmtGhs, payLink, paystackConfigured } from "@/lib/payments";
 import { fmtTime } from "@/lib/settings";
 import { deleteBooking, updateBooking } from "../../../actions";
 
@@ -16,10 +17,14 @@ export default async function BookingDetail({ params, searchParams }: { params: 
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [b] = await sql<{ id: string; type: string; class_id: string | null; title: string | null; schedule: string | null; class_start: string | null;
     name: string; phone: string; email: string; location: string; topic: string; preferred_date: string | null; preferred_time: string; message: string;
-    status: string; notes: string; created_at: Date }[]>`
+    status: string; notes: string; created_at: Date; amount_pesewas: number | null; pay_token: string | null; paid_at: Date | null }[]>`
     select b.*, to_char(b.preferred_date,'YYYY-MM-DD') as preferred_date, c.title, c.schedule, to_char(c.start_date,'YYYY-MM-DD') as class_start
     from bookings b left join classes c on c.id = b.class_id where b.id = ${id}`;
   if (!b) notFound();
+  const payments = await sql<{ reference: string; amount_pesewas: number; status: string; channel: string; email: string; paid_at: Date | null; gateway_message: string; created_at: Date }[]>`
+    select reference, amount_pesewas, status, channel, email, paid_at, gateway_message, created_at from payments where booking_id = ${b.id} order by created_at desc limit 20`;
+  const link = b.amount_pesewas && !b.paid_at && paystackConfigured() ? payLink(b) : "";
+  const paidOnline = payments.some((p) => p.status === "success");
 
   const what = b.type === "class" ? b.title ?? "Class (deleted)" : `Consultation: ${b.topic}`;
   const when = b.type === "class"
@@ -36,7 +41,7 @@ export default async function BookingDetail({ params, searchParams }: { params: 
         <WaClient phone={b.phone} text={confirmText}>Send confirmation on WhatsApp</WaClient>
         {b.email && <a className="btn btn-ghost btn-sm" href={`mailto:${b.email}`}>Email</a>}
       </Topbar>
-      <Flash sp={sp} />
+      <Flash sp={sp} messages={{ amount: "The amount should be a number of cedis, e.g. 1200 or 1200.50. Nothing was saved." }} />
       <div className="detail">
         <section className="card">
           <h2>Booking</h2>
@@ -50,6 +55,37 @@ export default async function BookingDetail({ params, searchParams }: { params: 
             <dt>Booked</dt><dd>{fmtDateTime(b.created_at)}</dd>
           </dl>
           <div className="msg">{b.message || "No message."}</div>
+
+          <h2 style={{ marginTop: 24 }}>Payment</h2>
+          <dl className="kv">
+            <dt>Amount</dt><dd>{b.amount_pesewas ? fmtGhs(b.amount_pesewas) : "No amount set"}</dd>
+            <dt>Status</dt><dd>{b.paid_at ? <><Pill status="paid" /> {fmtDateTime(b.paid_at)}{!paidOnline && " (recorded by staff)"}</> : b.amount_pesewas ? <Pill status="unpaid" /> : "–"}</dd>
+          </dl>
+          {link && (
+            <div style={{ marginTop: 12 }}>
+              <label htmlFor="paylink" className="hint" style={{ display: "block", marginBottom: 4 }}>Payment link for the client (private to this booking)</label>
+              <input id="paylink" readOnly value={link} style={{ width: "100%", fontSize: ".82rem" }} />
+              <div style={{ marginTop: 8 }}>
+                <WaClient phone={b.phone} text={`Hello ${b.name.split(" ")[0]}, this is WiNK CONSULT. You can pay ${fmtGhs(b.amount_pesewas)} for ${what} securely with Mobile Money or card here: ${link}`}>Send payment link on WhatsApp</WaClient>
+              </div>
+            </div>
+          )}
+          {payments.length > 0 && (
+            <div className="table-wrap" style={{ marginTop: 14 }}>
+              <table className="t">
+                <thead><tr><th>Online payment</th><th>Amount</th><th>Result</th></tr></thead>
+                <tbody>
+                  {payments.map((p) => (
+                    <tr key={p.reference}>
+                      <td className="nowrap">{fmtDateTime(p.created_at)}<div className="sub">{p.reference}</div></td>
+                      <td className="nowrap">{fmtGhs(p.amount_pesewas)}{p.channel && <div className="sub">{p.channel.replace(/_/g, " ")}</div>}</td>
+                      <td><Pill status={p.status} />{p.gateway_message && <div className="sub">{p.gateway_message}</div>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
         <section className="card" style={{ marginTop: 0 }}>
           <h2>Manage</h2>
@@ -62,6 +98,19 @@ export default async function BookingDetail({ params, searchParams }: { params: 
                 <option value="completed">Completed</option><option value="cancelled">Cancelled</option>
               </select>
               <p className="hint">Cancelling a class booking frees the seat on the website.</p>
+            </div>
+            <div className="row2">
+              <div>
+                <label htmlFor="amount">Amount to pay (GH₵)</label>
+                <input id="amount" name="amount" type="text" inputMode="decimal" defaultValue={b.amount_pesewas ? String(b.amount_pesewas / 100) : ""} placeholder="e.g. 1200" disabled={paidOnline} />
+                {paidOnline && <input type="hidden" name="amount" value={String(b.amount_pesewas! / 100)} />}
+                <p className="hint">{paidOnline ? "Paid online, so the amount is fixed." : "Set or change this to send the client a payment link."}</p>
+              </div>
+              <div style={{ alignSelf: "center" }}>
+                <label className="check"><input type="checkbox" name="paid" defaultChecked={!!b.paid_at} disabled={paidOnline} /> Paid</label>
+                {paidOnline && <input type="hidden" name="paid" value="on" />}
+                <p className="hint">{paidOnline ? "Paid online with Paystack." : "Tick for money received another way (cash, MoMo transfer)."}</p>
+              </div>
             </div>
             <div><label htmlFor="notes">Internal notes</label><textarea id="notes" name="notes" defaultValue={b.notes} placeholder="e.g. Paid deposit via MoMo on 3 Dec." /></div>
             <div className="actions"><button className="btn btn-primary">Save</button></div>

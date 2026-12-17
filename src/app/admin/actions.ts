@@ -9,6 +9,7 @@ import { sql } from "@/lib/db";
 import { ICON_NAMES } from "@/lib/icons";
 import { isEmail } from "@/lib/email";
 import { notifyNewEnquiry } from "@/lib/notify";
+import { newPayToken, parseGhs } from "@/lib/payments";
 import { getSettings, saveSettings, type SiteSettings } from "@/lib/settings";
 import { deleteImage, hasFile, uploadImage, type UploadResult } from "@/lib/storage";
 
@@ -84,7 +85,20 @@ export async function updateBooking(form: FormData) {
   const id = uuid.parse(str(form, "id"));
   const status = BOOK_STATUS.parse(str(form, "status"));
   const notes = str(form, "notes").slice(0, 5000);
-  await sql`update bookings set status = ${status}, notes = ${notes}, updated_at = now() where id = ${id}`;
+  let amount: number | null;
+  try {
+    amount = parseGhs(str(form, "amount"));
+  } catch {
+    redirect(`/admin/bookings/${id}?error=amount`);
+  }
+  const paid = bool(form, "paid");
+  await sql`update bookings set status = ${status}, notes = ${notes}, amount_pesewas = ${amount},
+    pay_token = coalesce(pay_token, ${newPayToken()}),
+    -- "Paid" can be ticked for money received another way (cash, MoMo). A Paystack payment can't be unticked.
+    paid_at = case when ${paid} then coalesce(paid_at, now())
+                   when exists (select 1 from payments p where p.booking_id = bookings.id and p.status = 'success') then paid_at
+                   else null end,
+    updated_at = now() where id = ${id}`;
   revalidatePath("/", "layout");
   redirect(`/admin/bookings/${id}?saved=1`);
 }
@@ -115,6 +129,7 @@ const classSchema = z.object({
   capacity: z.coerce.number().int().min(0).max(10000),
   price: z.string().max(80),
   status: z.enum(["open", "closed"]),
+  fee: z.string().max(20),
 });
 
 export async function saveClass(form: FormData) {
@@ -123,13 +138,20 @@ export async function saveClass(form: FormData) {
   const d = classSchema.parse(Object.fromEntries(Object.keys(classSchema.shape).map((k) => [k, str(form, k)])));
   const published = bool(form, "published");
   const start = d.start_date || null;
+  let fee: number | null;
+  try {
+    fee = parseGhs(d.fee);
+  } catch {
+    redirect(`/admin/classes/${id || "new"}?error=fee`);
+  }
   if (id) {
     await sql`update classes set title=${d.title}, kind=${d.kind}, description=${d.description}, start_date=${start}, schedule=${d.schedule},
-      mode=${d.mode}, location=${d.location}, capacity=${d.capacity}, price=${d.price}, status=${d.status}, published=${published}, updated_at=now()
+      mode=${d.mode}, location=${d.location}, capacity=${d.capacity}, price=${d.price}, status=${d.status}, published=${published},
+      fee_pesewas=${fee}, updated_at=now()
       where id = ${uuid.parse(id)}`;
   } else {
-    await sql`insert into classes (title, kind, description, start_date, schedule, mode, location, capacity, price, status, published)
-      values (${d.title}, ${d.kind}, ${d.description}, ${start}, ${d.schedule}, ${d.mode}, ${d.location}, ${d.capacity}, ${d.price}, ${d.status}, ${published})`;
+    await sql`insert into classes (title, kind, description, start_date, schedule, mode, location, capacity, price, status, published, fee_pesewas)
+      values (${d.title}, ${d.kind}, ${d.description}, ${start}, ${d.schedule}, ${d.mode}, ${d.location}, ${d.capacity}, ${d.price}, ${d.status}, ${published}, ${fee})`;
   }
   refreshSite();
   redirect("/admin/classes?saved=1");
@@ -369,7 +391,13 @@ export async function saveSettingsAction(form: FormData) {
     hours: { weekdays: day("weekdays"), saturday: day("saturday"), sunday: day("sunday") },
     destinations: str(form, "destinations").split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 12),
     notify: { emails: [] },
+    payments: { consultationFee: 0 },
   };
+  try {
+    next.payments.consultationFee = parseGhs(str(form, "consultation_fee")) ?? 0;
+  } catch {
+    redirect("/admin/settings?error=fee");
+  }
   const emails = str(form, "notify_emails").split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
   const bad = emails.find((x) => !isEmail(x));
   if (bad) redirect(`/admin/settings?error=email&bad=${encodeURIComponent(bad.slice(0, 80))}`);
@@ -462,4 +490,59 @@ export async function updateUserAction(form: FormData) {
   }
   revalidatePath("/admin/users");
   redirect("/admin/users?saved=1");
+}
+
+/* ---------- Reviews & testimonials ---------- */
+
+const T_STATUS = z.enum(["pending", "published", "hidden"]);
+
+export async function saveTestimonial(form: FormData) {
+  await requireUser();
+  const id = str(form, "id");
+  const name = z.string().min(2).max(80).parse(str(form, "name"));
+  const quote = z.string().min(3).max(2000).parse(str(form, "quote"));
+  const detail = str(form, "detail").slice(0, 120);
+  const ratingRaw = str(form, "rating");
+  const rating = ratingRaw ? z.coerce.number().int().min(1).max(5).parse(ratingRaw) : null;
+  const status = T_STATUS.parse(str(form, "status"));
+  const order = z.coerce.number().int().catch(100).parse(str(form, "sort_order"));
+  const featured = bool(form, "featured");
+  const contact = str(form, "contact").slice(0, 200);
+
+  const old = id ? (await sql<{ photo_url: string | null }[]>`select photo_url from testimonials where id = ${uuid.parse(id)}`)[0] : undefined;
+  let photo = bool(form, "remove_photo") ? null : old?.photo_url ?? null;
+  let uploadError = "";
+  const file = form.get("photo_file");
+  if (hasFile(file)) {
+    const up = await uploadImage(file, "testimonials");
+    if (up.ok) photo = up.url;
+    else uploadError = up.error;
+  }
+
+  let tId = id;
+  if (id) {
+    await sql`update testimonials set name=${name}, quote=${quote}, detail=${detail}, rating=${rating}, status=${status},
+      sort_order=${order}, featured=${featured}, contact=${contact}, photo_url=${photo}, updated_at=now() where id=${uuid.parse(id)}`;
+  } else {
+    const [row] = await sql<{ id: string }[]>`insert into testimonials (name, quote, detail, rating, status, sort_order, featured, contact, photo_url, source)
+      values (${name}, ${quote}, ${detail}, ${rating}, ${status}, ${order}, ${featured}, ${contact}, ${photo}, 'staff') returning id`;
+    tId = row.id;
+  }
+  if (old?.photo_url && old.photo_url !== photo) await deleteImage(old.photo_url);
+  refreshSite();
+  redirect(`/admin/testimonials/${tId}?${uploadError ? `error=upload&msg=${encodeURIComponent(uploadError)}` : "saved=1"}`);
+}
+
+export async function setTestimonialStatus(form: FormData) {
+  await requireUser();
+  await sql`update testimonials set status = ${T_STATUS.parse(str(form, "status"))}, updated_at = now() where id = ${uuid.parse(str(form, "id"))}`;
+  refreshSite();
+}
+
+export async function deleteTestimonial(form: FormData) {
+  await requireUser();
+  const [gone] = await sql<{ photo_url: string | null }[]>`delete from testimonials where id = ${uuid.parse(str(form, "id"))} returning photo_url`;
+  await deleteImage(gone?.photo_url);
+  refreshSite();
+  redirect("/admin/testimonials?deleted=1");
 }

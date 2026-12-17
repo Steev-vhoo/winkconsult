@@ -4,7 +4,8 @@ import { AnnouncementSection } from "@/components/site/Announcements";
 import { CtaBand } from "@/components/site/CtaBand";
 import { HeroFlight } from "@/components/site/HeroFlight";
 import { PostCard } from "@/components/site/PostCard";
-import { fmtDate, listClasses, listLiveAnnouncements, listFaqs, listPublishedPosts, listServices } from "@/lib/content";
+import { ReviewCard } from "@/components/site/ReviewCard";
+import { fmtDate, listClasses, listLiveAnnouncements, listFaqs, listPublishedPosts, listPublishedTestimonials, listServices } from "@/lib/content";
 import { countryCode, getSettings, waLink } from "@/lib/settings";
 
 export const revalidate = 300;
@@ -12,8 +13,8 @@ export const revalidate = 300;
 const DEST_GRADIENTS = ["d-uk", "d-us", "d-ca", "d-au", "d-ie"];
 
 export default async function Home() {
-  const [s, services, faqs, posts, classes, announcements] = await Promise.all([
-    getSettings(), listServices(), listFaqs(), listPublishedPosts(3), listClasses({ publicOnly: true }), listLiveAnnouncements(4),
+  const [s, services, faqs, posts, classes, announcements, reviews] = await Promise.all([
+    getSettings(), listServices(), listFaqs(), listPublishedPosts(3), listClasses({ publicOnly: true }), listLiveAnnouncements(4), listPublishedTestimonials(3),
   ]);
   const wa = waLink(s.contact.whatsapp, "Hello WiNK CONSULT, I'd like to make an enquiry.");
   const tiles = services.slice(0, 8);
@@ -148,6 +149,20 @@ export default async function Home() {
             <div className="why-item"><span className="wi"><Icon name="shield" /></span><div><strong>Reliable support</strong><span>Step-by-step, from start to finish.</span></div></div>
             <div className="why-item"><span className="wi"><Icon name="users" /></span><div><strong>Trusted partners</strong><span>US Board Registration for Nurses, OSCE &amp; NCLEX tuition, visa applications, passports, certificates and more.</span></div></div>
           </div>
+        </div>
+      </section>
+
+      <section className="section section-alt">
+        <div className="container">
+          <div className="head-row">
+            <div className="section-head">
+              <span className="eyebrow">Reviews</span>
+              <h2>{reviews.length ? "What our nurses and midwives say" : "Share your experience"}</h2>
+              {!reviews.length && <p className="lead">Did we help you on your journey? Your review helps other nurses and midwives choose with confidence.</p>}
+            </div>
+            <Link className="arrow-link" href={reviews.length ? "/reviews" : "/reviews#write"}>{reviews.length ? "All reviews →" : "Write a review →"}</Link>
+          </div>
+          {reviews.length > 0 && <div className="grid grid-3">{reviews.map((t) => <ReviewCard key={t.id} t={t} />)}</div>}
         </div>
       </section>
 

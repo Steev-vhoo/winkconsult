@@ -2,11 +2,13 @@
 
 The public website for WiNK CONSULT, plus a private dashboard where WiNK's staff manage enquiries, bookings, classes and website content.
 
-- **Public site:** Home, About, Services, Classes & booking, Updates (blog), FAQ, Contact
+- **Public site:** Home, About, Services, Classes & booking, Updates (blog), Reviews, FAQ, Contact
+- **Online payments:** clients can pay class and consultation fees with Paystack (Mobile Money, card or bank) right after booking, or from a payment link staff send on WhatsApp
 - **Admin dashboard** (`/admin`):
   - **Enquiries:** inbox for the contact form, with status, internal notes, a WhatsApp reply button and CSV export
   - **Email alerts:** staff get an email for every new enquiry, with the message, a WhatsApp reply button and a link to the dashboard
-  - **Bookings:** class seats and consultation requests; confirm, cancel or complete them, send a WhatsApp confirmation, export to CSV
+  - **Bookings:** class seats and consultation requests; confirm, cancel or complete them, send a WhatsApp confirmation, see who has paid, send a payment link, export to CSV
+  - **Reviews:** approve reviews sent from the website, add testimonials clients sent you, feature the best ones on the home page
   - **Classes:** create IELTS, CBT and other classes with dates, fee and seat limits; the site shows live seats left and stops taking bookings when a class is full
   - **Updates:** write and publish blog posts with a Markdown editor and preview, including scheduled publishing
   - **Services and FAQs:** edit the text on the Services and FAQ pages (admins only)
@@ -22,9 +24,10 @@ The public website for WiNK CONSULT, plus a private dashboard where WiNK's staff
 | Images | Vercel Blob (free tier) | Free |
 | Hosting | Vercel Hobby (free tier) | Free |
 | Email alerts | Resend (free tier: 3,000 emails/month) | Free |
+| Online payments | Paystack (no monthly fee) | Per transaction (about 1.95% in Ghana) |
 | Domain | e.g. `winkconsult.com` | ~$10–15 / year |
 
-There are no other paid services.
+Apart from Paystack's fee on each payment, there are no other paid services.
 
 ![New enquiry email alert](docs/email-alert.png) Logins, sessions and spam protection are built into the app, so it runs on any Postgres database.
 
@@ -61,6 +64,7 @@ In **Settings → Environment Variables**, add these for **Production** and **Pr
 - `SITE_URL`: e.g. `https://www.winkconsult.com` (used for links in alert emails and the sitemap)
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD` (at least 10 characters) and `ADMIN_NAME`: the first admin account. It's created on the first deploy, and only if no accounts exist yet. After you've signed in and changed the password under **My password**, you can delete `ADMIN_PASSWORD`.
 - `RESEND_API_KEY` and `EMAIL_FROM`: for email alerts (see below)
+- `PAYSTACK_SECRET_KEY`: for online payments (see below)
 
 ### 3. Deploy
 
@@ -81,7 +85,27 @@ The site runs in Vercel's London region (`lhr1`), close to a London Neon databas
 
 Each enquiry shows whether its alert was sent. If sending failed (for example during an outage), staff can press **Send alert** to try again. Email problems never stop a visitor's enquiry from being saved.
 
-### 5. Domain
+### 5. Online payments: Paystack
+
+1. Create a Paystack account for WiNK at [paystack.com](https://paystack.com) (Ghana, cedis). Paystack checks the business before it can take live payments. Test mode works straight away.
+2. In Paystack, open **Settings → API Keys & Webhooks**:
+   - Copy the **Secret key** and add it to Vercel as `PAYSTACK_SECRET_KEY`. Start with the test key (`sk_test_…`). Switch to the live key (`sk_live_…`) when you're ready to take real money.
+   - Set the **Webhook URL** to `https://YOUR-DOMAIN/api/paystack/webhook`. Set it separately for test and live mode. The webhook records payments even if a client closes their browser before returning to the site.
+3. Make sure `SITE_URL` is set to the site's real address: Paystack sends clients back to it after paying.
+4. Redeploy. In the dashboard:
+   - On each class, fill in **Online payment amount (GH₵)**.
+   - Under **Site settings → Online payments**, set the consultation fee (or leave it empty).
+5. In test mode, book a class and pay with one of [Paystack's test cards or test Mobile Money numbers](https://paystack.com/docs/payments/test-payments/). The booking should show **Paid** and **Confirmed** in the dashboard.
+
+How it works:
+
+- Clients pay on Paystack's own secure checkout page, so card and MoMo details never touch this site.
+- Every payment is checked with Paystack's API before a booking is marked paid, and the amount must match exactly.
+- A paid booking that was **Pending** becomes **Confirmed**, and staff on the alert list get a "Payment received" email.
+- Each booking's payment link holds a secret code, so only someone who has the link can open it.
+- Without `PAYSTACK_SECRET_KEY`, the site works as before. Bookings ask clients to pay another way.
+
+### 6. Domain
 
 Buy the domain from any registrar. In Vercel, open **Project → Settings → Domains**, add it, and follow the DNS instructions.
 
@@ -93,7 +117,10 @@ Buy the domain from any registrar. In Vercel, open **Project → Settings → Do
   - Set a booking to **Confirmed** once payment or attendance is agreed.
   - **Cancelling** a class booking frees the seat on the website.
   - Use **Send confirmation on WhatsApp** to message the client a ready-written confirmation.
-- **Classes:** add a class with its start date, fee and number of seats. Untick **Show on website** to hide it, or set **Registration** to **Closed** to stop new bookings.
+  - **Payment** shows whether the client has paid online. To ask for payment, set **Amount to pay**, save, and press **Send payment link on WhatsApp**.
+  - If a client pays another way (cash, MoMo transfer), tick **Paid** so the list stays accurate.
+- **Reviews:** reviews sent from the website wait under **Reviews** (the green number shows how many) until someone approves them. Set one to **Shown on website** to approve it, or **Hidden** to keep it off the site. Use **Add testimonial** for kind words a client sent you on WhatsApp, with their permission. **Featured** reviews show first, and on the Home page.
+- **Classes:** add a class with its start date, fee and number of seats. Fill in **Online payment amount** so clients can pay with Paystack when they book. Untick **Show on website** to hide it, or set **Registration** to **Closed** to stop new bookings.
 - **Announcements:** for short, timely news such as "The MOH clearance portal is now open". Each one has a headline, a short message, an optional button and link, and an optional flyer image.
   - Announcements show near the top of the Home page and on the Updates page. Tick **Also show in the bar at the top of every page** for urgent ones.
   - Set **Show from** and **Show until** dates so an announcement appears and disappears on its own. **Pin** one to keep it first.
@@ -117,4 +144,4 @@ Buy the domain from any registrar. In Vercel, open **Project → Settings → Do
 ## Not included yet
 
 - **Alerts for bookings, and SMS alerts.** Only new enquiries trigger an email. Bookings could use the same mechanism.
-- **Online payments.** Booking confirmations ask clients to pay by MoMo or bank transfer; Paystack could be added later.
+- **Refunds.** Refunds are made in the Paystack dashboard. The website doesn't hear about them, so a refunded booking still shows **Paid**: add a note on the booking and cancel it.

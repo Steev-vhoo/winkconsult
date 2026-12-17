@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { AutoSubmitSelect } from "@/components/admin/ConfirmButton";
-import { Flash, fmtDateTime, StatusTabs, Topbar, WaClient } from "@/components/admin/ui";
+import { Flash, fmtDateTime, Pill, StatusTabs, Topbar, WaClient } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth";
 import { fmtDate } from "@/lib/content";
 import { sql } from "@/lib/db";
+import { fmtGhs } from "@/lib/payments";
 import { fmtTime } from "@/lib/settings";
 import { setBookingStatus } from "../../actions";
 
@@ -13,7 +14,7 @@ const STATUSES = ["pending", "confirmed", "cancelled", "completed"];
 const OPTS: [string, string][] = [["pending", "Pending"], ["confirmed", "Confirmed"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
 
 type Row = { id: string; type: string; name: string; phone: string; email: string; location: string; status: string; topic: string; title: string | null;
-  preferred_date: string | null; preferred_time: string; created_at: Date };
+  preferred_date: string | null; preferred_time: string; created_at: Date; amount_pesewas: number | null; paid_at: Date | null };
 
 export default async function Bookings({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requireUser();
@@ -25,7 +26,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
   const [rows, counts, classes] = await Promise.all([
     sql<Row[]>`
       select b.id, b.type, b.name, b.phone, b.email, b.location, b.status, b.topic, c.title,
-             to_char(b.preferred_date,'YYYY-MM-DD') as preferred_date, b.preferred_time, b.created_at
+             to_char(b.preferred_date,'YYYY-MM-DD') as preferred_date, b.preferred_time, b.created_at, b.amount_pesewas, b.paid_at
       from bookings b left join classes c on c.id = b.class_id
       where (${status} = 'all' or (${status} = 'active' and b.status in ('pending','confirmed')) or b.status = ${status})
         and (${type} = '' or b.type = ${type})
@@ -65,7 +66,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
       <div className="table-wrap">
         {rows.length ? (
           <table className="t">
-            <thead><tr><th>What</th><th>When</th><th>Name</th><th>Contact</th><th>Booked</th><th>Status</th></tr></thead>
+            <thead><tr><th>What</th><th>When</th><th>Name</th><th>Contact</th><th>Booked</th><th>Payment</th><th>Status</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
@@ -78,6 +79,8 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
                   <td className="nowrap"><div>{r.phone}</div>{r.email && <div className="sub">{r.email}</div>}
                     <div style={{ marginTop: 6 }}><WaClient phone={r.phone} text={`Hello ${r.name.split(" ")[0]}, this is WiNK CONSULT about your booking.`} /></div></td>
                   <td className="nowrap sub">{fmtDateTime(r.created_at)}</td>
+                  <td className="nowrap">{r.paid_at ? <Pill status="paid" /> : r.amount_pesewas ? <Pill status="unpaid" /> : <span className="sub">–</span>}
+                    {r.amount_pesewas && <div className="sub">{fmtGhs(r.amount_pesewas)}</div>}</td>
                   <td>
                     <form action={setBookingStatus}>
                       <input type="hidden" name="id" value={r.id} />
